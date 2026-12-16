@@ -1,0 +1,52 @@
+{
+  "total_segments": 71049,
+  "heigit_tn_segments_matched_pool": 195326,
+  "surface_distribution": {
+    "unknown": 50755,
+    "paved": 15096,
+    "unpaved": 5198
+  },
+  "risk_tier_distribution": {
+    "medium": 37878,
+    "low": 19749,
+    "high": 12285,
+    "critical": 1137
+  },
+  "intervention_distribution": {
+    "curve_chevron_signs_and_solar_studs": 34080,
+    "routine_monitoring": 23986,
+    "school_zone_rumble_strips_and_signage": 7120,
+    "advisory_speed_delineators": 5237,
+    "vru_shoulder_and_lighting_package": 324,
+    "unpaved_surface_upgradation": 302
+  },
+  "school_zone_segments": 8342,
+  "speed_incompatible_segments": 48227,
+  "unique_districts": 38,
+  "district_overlap_train_val": 0,
+  "district_overlap_train_test": 0,
+  "district_overlap_val_test": 0,
+  "splits": {
+    "train": {
+      "segments": 50786,
+      "pct_segments": 71.48,
+      "districts": 21,
+      "high_or_critical_pct": 18.15,
+      "mean_risk_score": 33.38
+    },
+    "val": {
+      "segments": 9709,
+      "pct_segments": 13.67,
+      "districts": 9,
+      "high_or_critical_pct": 21.12,
+      "mean_risk_score": 34.95
+    },
+    "test": {
+      "segments": 10554,
+      "pct_segments": 14.85,
+      "districts": 8,
+      "high_or_critical_pct": 20.4,
+      "mean_risk_score": 34.66
+    }
+  }
+}
