@@ -1,0 +1,94 @@
+# RoadGuard AI — Dataset Manifest Template
+# Copy to data/dataset_manifest.local.yaml (gitignored if desired) and verify paths/hashes locally.
+
+manifest_version: "1.0.0"
+project: "RoadGuard AI (SafeWay Twin)"
+random_seed: 42
+split_ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+raw_sources:
+  raw_root: "<PATH_TO_LOCAL_RAW_DATASET_DIR>"
+  pmgsy_tamilnadu:
+    rural_network_zip: "PMGSY-zip file/PMGSY/Rural roads/Tamilnadu-rural network.zip"
+    facilities_zip: "PMGSY-zip file/PMGSY/Rural roads/Tamilnadu facilities.zip"
+    habitations_zip: "PMGSY-zip file/PMGSY/Rural roads/Tamilnadu habitations.zip"
+    education_geojson: "PMGSY-zip file/PMGSY/Education Facilities/hotosm_ind_education_facilities_polygons_geojson.geojson"
+    heigit_surfaces_parquet: "PMGSY-zip file/PMGSY/Road Surfaces (HeiGIT)/classified-roads.parquet"
+  bharatpothole:
+    dir: "BharatPotHole-zip file/BharatPotHole/BharatPotHole"
+    license: "CC BY 4.0"
+  indiascene365:
+    dir: "IndiaScene365-zip file/IndiaScene365/Indiascene365"
+  morth_2024:
+    dir: "Morth Dataset"
+    excluded_duplicates:
+      - "road-accidents-2024-type-of-violation (1).csv"
+  excluded_sources:
+    - name: "gcc-states.gpkg"
+      reason: "Out-of-region Arabian Peninsula / GCC roads (lon 34.50..59.84, lat 16.16..32.74); 0 India overlap."
+    - name: "gt_detection/*.json"
+      reason: "Metadata-only COCO annotations (ACDC fog/night/rain/snow) without image binaries; used for schema audit only."
+
+processed_outputs:
+  root: "data/processed"
+  pipeline_summary_json: "data/processed/pipeline_summary.json"
+
+  road_safety_passport:
+    crs_storage: "EPSG:4326"
+    crs_metric: "EPSG:32644"
+    split_policy: "district_grouped_stratified"
+    group_column: "district_id"
+    files:
+      full_geoparquet: "data/processed/road_safety_passport/tn_road_safety_passport_full.parquet"
+      train_parquet: "data/processed/road_safety_passport/tn_road_safety_passport_train.parquet"
+      val_parquet: "data/processed/road_safety_passport/tn_road_safety_passport_val.parquet"
+      test_parquet: "data/processed/road_safety_passport/tn_road_safety_passport_test.parquet"
+      split_summary: "data/processed/road_safety_passport/passport_split_summary.json"
+    expected_counts:
+      total_segments: 71049
+      unique_districts: 38
+      district_overlap: 0
+
+  bharatpothole_yolo:
+    format: "YOLOv8 5-column normalized bbox [cls xc yc w h]"
+    split_policy: "video_session_grouped_stratified"
+    group_column: "video_session_id"
+    files:
+      data_yaml: "data/processed/bharatpothole_yolo/data.yaml"
+      manifest_csv: "data/processed/bharatpothole_yolo/bharatpothole_manifest.csv"
+      split_summary: "data/processed/bharatpothole_yolo/bharatpothole_split_summary.json"
+    expected_counts:
+      total_unique_images: 6988
+      total_clean_boxes: 11539
+      unique_video_sessions: 162
+      session_overlap: 0
+
+  indiascene365_weather:
+    classes: ["day_clear", "rainy", "foggy"]
+    split_policy: "md5_deduplicated_stratified"
+    files:
+      features_train: "data/processed/indiascene365_weather/visibility_features_train.csv"
+      features_val: "data/processed/indiascene365_weather/visibility_features_val.csv"
+      features_test: "data/processed/indiascene365_weather/visibility_features_test.csv"
+      split_summary: "data/processed/indiascene365_weather/indiascene365_split_summary.json"
+    expected_counts:
+      total_unique_images: 736
+      duplicates_removed: 266
+
+  morth_priors:
+    files:
+      priors_json: "data/processed/morth/morth_risk_priors.json"
+      state_risk_csv: "data/processed/morth/state_risk_profile_2020_2024.csv"
+      violation_csv: "data/processed/morth/violation_priors_2023_2024.csv"
+      collision_csv: "data/processed/morth/collision_priors_2023_2024.csv"
+      road_user_csv: "data/processed/morth/road_user_fatality_priors.csv"
+      victim_crime_csv: "data/processed/morth/victim_crime_vehicle_matrix_2024.csv"
+
+verification:
+  command: ".venv\\Scripts\\python.exe -m pytest tests/test_preprocessed_splits.py -v"
+  sha256_checksums:
+    pipeline_summary_json: "<COMPUTE_LOCALLY_IF_NEEDED>"
+    tn_road_safety_passport_full_parquet: "<COMPUTE_LOCALLY_IF_NEEDED>"
