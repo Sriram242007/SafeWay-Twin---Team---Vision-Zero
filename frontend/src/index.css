@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/*
+  SafeWay Twin — "Night Highway" design system.
+  Asphalt surfaces, road-paint ink, a hi-vis safety-vest accent and Indian road-sign cues.
+  Risk colours are validated for colour-blind separation (dataviz validator, all pairs, dark surface)
+  and are always paired with a shape glyph and a text label, never colour alone.
+*/
+@theme {
+  --font-display: "Big Shoulders Display Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Overpass Variable", system-ui, sans-serif;
+  --font-mono: "Overpass Mono Variable", ui-monospace, monospace;
+
+  --color-night: #08090b;
+  --color-asphalt: #0e1014;
+  --color-deck: #14171c;
+  --color-deck-2: #1a1e24;
+  --color-seam: #262b33;
+  --color-seam-2: #353b45;
+
+  --color-paint: #eef0ea;
+  --color-paint-2: #a6aba3;
+  --color-paint-3: #767c73;
+
+  --color-hivis: #d4ff3a;
+  --color-hivis-ink: #10140a;
+  --color-sign: #0b6b44;
+  --color-sign-2: #0f8555;
+
+  --color-risk-low: #4aa3df;
+  --color-risk-medium: #e0b43a;
+  --color-risk-high: #e5701c;
+  --color-risk-critical: #d8287a;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  --animate-blink: blink 1.6s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes lane-scroll {
+  from { background-position-y: 0; }
+  to { background-position-y: 64px; }
+}
+@keyframes lane-sweep {
+  from { background-position-x: 0; }
+  to { background-position-x: 60px; }
+}
+@keyframes ping-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes alert-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--alert, #d8287a) 55%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--alert, #d8287a) 0%, transparent); }
+}
+
+@layer base {
+  html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-asphalt text-paint font-sans antialiased;
+    font-feature-settings: "kern", "liga";
+    min-height: 100dvh;
+  }
+  ::selection { background: var(--color-hivis); color: var(--color-hivis-ink); }
+  :focus-visible { outline: 2px solid var(--color-hivis); outline-offset: 2px; border-radius: 4px; }
+  button, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  h1, h2, h3 { text-wrap: balance; }
+  /* Grid items may shrink below their content (charts, long road names) instead of overflowing. */
+  .grid > * { min-width: 0; }
+}
+
+@layer components {
+  /* Small spaced uppercase label, like a gantry sign caption */
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase text-paint-2;
+    letter-spacing: 0.16em;
+  }
+  .display {
+    @apply font-display uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  /* Panel with surveyor corner ticks */
+  .panel {
+    @apply relative rounded-[14px] border border-seam bg-deck;
+  }
+  .panel::before,
+  .panel::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--color-seam-2);
+    pointer-events: none;
+  }
+  .panel::before { top: 7px; left: 7px; border-top: 1px solid; border-left: 1px solid; }
+  .panel::after { bottom: 7px; right: 7px; border-bottom: 1px solid; border-right: 1px solid; }
+
+  /* Road-paint dashed lane line */
+  .lane-line {
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--color-paint) 0 22px, transparent 22px 36px);
+    opacity: 0.18;
+  }
+  .lane-line-v {
+    width: 2px;
+    background: repeating-linear-gradient(180deg, var(--color-seam-2) 0 8px, transparent 8px 14px);
+  }
+
+  /* Hi-vis primary button */
+  .btn-primary,
+  .btn-ghost,
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-semibold transition;
+    @apply disabled:opacity-40;
+  }
+  .btn-primary { @apply bg-hivis text-hivis-ink hover:brightness-110 active:translate-y-px; }
+  .btn-ghost { @apply border border-seam-2 bg-deck-2 text-paint hover:border-paint-3 hover:bg-seam; }
+  .btn-quiet { @apply text-paint-2 hover:bg-deck-2 hover:text-paint; }
+
+  .field {
+    @apply w-full rounded-[10px] border border-seam-2 bg-night px-3 py-2.5 text-sm text-paint placeholder:text-paint-3;
+    @apply focus:border-hivis focus:outline-none;
+  }
+  select.field {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-paint-2) 50%),
+      linear-gradient(135deg, var(--color-paint-2) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 2rem;
+  }
+
+  /* Indian guide-sign style road name plate */
+  .sign-plate {
+    @apply inline-flex items-center gap-2 rounded-[6px] bg-sign px-2.5 py-1 text-sm font-semibold text-white;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85), 0 0 0 2px var(--color-sign);
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .reveal { animation: var(--animate-rise); animation-delay: var(--d, 0ms); }
+}
+
+/* Atmosphere: faint contour grain behind everything */
+.atmosphere {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(212 255 58 / 0.045), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(74 163 223 / 0.05), transparent 60%),
+    var(--color-asphalt);
+}
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  z-index: 60;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Leaflet, re-skinned for the night palette */
+.leaflet-container {
+  background: var(--color-night);
+  font-family: var(--font-sans);
+}
+/* Night-drive look for the standard OSM raster tiles */
+.tiles-night {
+  filter: invert(1) hue-rotate(180deg) brightness(0.78) contrast(0.92) saturate(0.25);
+}
+.leaflet-control-attribution {
+  background: rgb(8 9 11 / 0.75) !important;
+  color: var(--color-paint-3) !important;
+  font-size: 10px;
+}
+.leaflet-control-attribution a { color: var(--color-paint-2) !important; }
+.leaflet-bar a {
+  background: var(--color-deck) !important;
+  color: var(--color-paint) !important;
+  border-color: var(--color-seam) !important;
+}
+.leaflet-bar a:hover { background: var(--color-seam) !important; }
+.leaflet-tooltip.road-tip {
+  background: var(--color-deck-2);
+  color: var(--color-paint);
+  border: 1px solid var(--color-seam-2);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.leaflet-tooltip.road-tip::before { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
