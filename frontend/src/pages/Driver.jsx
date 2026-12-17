@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client.js'
+import { useAuth } from '../auth/useAuth.js'
 import Gauge from '../components/Gauge.jsx'
 import Icon from '../components/Icon.jsx'
 import { Panel } from '../components/Layout.jsx'
@@ -341,6 +342,7 @@ export default function Driver() {
   // Simulation state
   const [erInput, setErInput] = useState(params.get('er_id') || '')
   const [simRoad, setSimRoad] = useState(null)
+  const { status } = useAuth()
   const [route, setRoute] = useState([])
   const [routeError, setRouteError] = useState(null)
   const [routeLoading, setRouteLoading] = useState(false)
@@ -382,7 +384,7 @@ export default function Driver() {
   // Quick picks for the simulator
   useEffect(() => {
     const c = new AbortController()
-    api.roads({ risk_tier: 'critical', limit: 4 }, { signal: c.signal }).then((d) => setCritical(d?.items || [])).catch(() => {})
+    api.driverRoads({ limit: 4 }, { signal: c.signal }).then((d) => setCritical(d?.items || [])).catch(() => {})
     return () => c.abort()
   }, [])
 
@@ -406,7 +408,7 @@ export default function Driver() {
     setRouteError(null)
     setPlaying(false)
     try {
-      const road = await api.road(erId)
+      const road = await api.driverRoad(erId)
       const pts = buildSimulatedRoute(road.geometry, { cruiseKmph: road.design_speed_kmph || 50 })
       if (!pts.length) throw Object.assign(new Error('This segment has no usable line geometry to drive along.'), { code: 'NO_GEOMETRY' })
       setSimRoad(road)
@@ -519,7 +521,7 @@ export default function Driver() {
   useEffect(() => {
     if (!matchedId) return undefined
     const c = new AbortController()
-    api.road(matchedId, { signal: c.signal }).then(setMatchedRoad).catch(() => {})
+    api.driverRoad(matchedId, { signal: c.signal }).then(setMatchedRoad).catch(() => {})
     return () => c.abort()
   }, [matchedId])
 
@@ -719,7 +721,7 @@ export default function Driver() {
           ) : (
             <div className="grid h-72 place-items-center rounded-[12px] border border-dashed border-seam-2 text-center text-sm text-paint-2">
               <p className="max-w-xs">Load a road to simulate, or switch to Live GPS.<br />
-                <Link to="/map" className="text-hivis hover:underline">Pick a road on the map</Link>
+                {status === 'official' ? <Link to="/map" className="text-hivis hover:underline">Pick a road on the map</Link> : null}
               </p>
             </div>
           )}

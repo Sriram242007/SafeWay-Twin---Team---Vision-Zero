@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import Settings, get_settings
 from backend.errors import register_exception_handlers
 from backend.routers import (
+    auth_router,
+    driver_router,
     hazards_router,
     health_router,
     interventions_router,
@@ -17,6 +19,7 @@ from backend.routers import (
     speed_router,
     vision_router,
 )
+from backend.security import require_authority
 from backend.services import ServiceContainer, build_service_container
 
 
@@ -44,6 +47,8 @@ def create_app(
         ),
         openapi_tags=[
             {"name": "Health", "description": "Service readiness and dataset/model status."},
+            {"name": "Authentication", "description": "Road authority sign-in."},
+            {"name": "Driver (no sign-in)", "description": "Minimal public road data for the driver screen."},
             {"name": "Roads & Passports", "description": "Road Safety Passport queries, geometry, and risk breakdowns."},
             {"name": "Speed-Geometry Intelligence", "description": "GPS speed evaluation against curve advisory speeds."},
             {"name": "Hazard Reporting", "description": "Driver/community hazard persistence."},
@@ -66,12 +71,18 @@ def create_app(
 
     register_exception_handlers(app)
 
+    # Open to anyone: health, sign-in, the driver screen, speed checks and hazard reports.
     app.include_router(health_router)
-    app.include_router(roads_router)
+    app.include_router(auth_router)
+    app.include_router(driver_router)
     app.include_router(speed_router)
     app.include_router(hazards_router)
-    app.include_router(vision_router)
-    app.include_router(interventions_router)
+
+    # Road authority officials only.
+    official = [Depends(require_authority)]
+    app.include_router(roads_router, dependencies=official)
+    app.include_router(vision_router, dependencies=official)
+    app.include_router(interventions_router, dependencies=official)
 
     return app
 

@@ -1,0 +1,28 @@
+# Backend and data dependencies (versions the integration was tested with, Python 3.14).
+fastapi==0.139.2
+uvicorn==0.51.0
+pydantic==2.13.4
+python-dotenv==1.2.4
+python-multipart==0.0.35
+PyYAML==6.0.5
+requests==2.34.2
+
+numpy==2.5.0
+pandas==3.0.3
+pyarrow==26.0.1
+geopandas==1.2.1
+shapely==2.2.0
+pyproj==3.8.0
+
+opencv-python-headless==5.1.0.95
+pillow==12.2.0
+scikit-learn==1.9.0
+joblib==1.6.0
+matplotlib==3.11.2
+
+# Tests
+pytest==9.2.0
+httpx2==2.18.1
+
+# Optional, only to run pothole detection once trained weights exist:
+# onnxruntime (for .onnx) or ultralytics (for .pt)

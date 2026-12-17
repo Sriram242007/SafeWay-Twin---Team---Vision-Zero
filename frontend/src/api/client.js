@@ -9,6 +9,8 @@
  * Endpoint shapes the UI relies on are listed in frontend/API.md.
  */
 
+import { session } from '../auth/session.js'
+
 const BASE_URL = (import.meta.env?.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 const DEFAULT_TIMEOUT_MS = 20000
 
@@ -23,6 +25,8 @@ export class ApiError extends Error {
 
   /** True when the service or feature is not there, as opposed to a bad request. */
   get isUnavailable() {
+    // "No road near you" or "no such segment" is an answer, not a missing feature.
+    if (this.code.endsWith('_NOT_FOUND')) return false
     return this.code === 'NETWORK_ERROR' || this.code === 'TIMEOUT' || [404, 501, 502, 503, 504].includes(this.status)
   }
 }
@@ -86,6 +90,9 @@ async function request(path, { method = 'GET', query, json, form, signal, timeou
   }, timeoutMs)
 
   const headers = { Accept: 'application/json' }
+  const token = session.token()
+  if (token) headers.Authorization = `Bearer ${token}`
+
   let body
   if (json !== undefined) {
     headers['Content-Type'] = 'application/json'
@@ -116,7 +123,11 @@ async function request(path, { method = 'GET', query, json, form, signal, timeou
       data = null
     }
   }
-  if (!res.ok) throw toApiError(res.status, data)
+  if (!res.ok) {
+    const error = toApiError(res.status, data)
+    if (error.code === 'INVALID_TOKEN' || error.code === 'AUTH_REQUIRED') session.clear()
+    throw error
+  }
   if (data === null && text) {
     throw new ApiError({ status: res.status, code: 'BAD_RESPONSE', message: 'The API answered with something that is not JSON.' })
   }
@@ -125,6 +136,13 @@ async function request(path, { method = 'GET', query, json, form, signal, timeou
 
 export const api = {
   health: (opts) => request('/api/health', opts),
+
+  login: (body, opts) => request('/api/auth/login', { method: 'POST', json: body, ...opts }),
+  me: (opts) => request('/api/auth/me', opts),
+
+  /** Public, minimal road data for the driver screen. */
+  driverRoads: (params, opts) => request('/api/driver/roads', { query: params, ...opts }),
+  driverRoad: (id, opts) => request(`/api/driver/roads/${encodeURIComponent(id)}`, opts),
 
   /** Network-wide counts: tiers, surfaces, interventions, districts. */
   roadsSummary: (opts) => request('/api/roads/summary', opts),

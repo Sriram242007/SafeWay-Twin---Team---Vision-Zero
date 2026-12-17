@@ -149,15 +149,26 @@ function PlanResult({ plan }) {
   const used = plan.budget_inr > 0 ? Math.min(1, (plan.allocated_inr || 0) / plan.budget_inr) : 0
   const byType = useMemo(() => {
     const acc = {}
-    for (const s of selected) acc[s.intervention_type] = (acc[s.intervention_type] || 0) + (s.estimated_cost_inr || 0)
-    return Object.entries(acc)
-      .map(([k, v]) => ({ key: k, label: interventionMeta(k).label, value: v }))
-      .sort((a, b) => b.value - a.value)
+    for (const s of selected) {
+      const row = (acc[s.intervention_type] ||= { key: s.intervention_type, label: s.title || interventionMeta(s.intervention_type).label, value: 0 })
+      row.value += s.estimated_cost_inr || 0
+    }
+    return Object.values(acc).sort((a, b) => b.value - a.value)
   }, [selected])
+  const deferred = plan.deferred_interventions?.length || 0
+  const hasReduction = plan.expected_risk_reduction_total != null
 
   return (
     <div className="grid gap-4 lg:col-span-12 lg:grid-cols-12">
-      <Panel className="lg:col-span-5" eyebrow="Plan" title="Budget use" delay={0}>
+      {plan.has_illustrative_costs ? (
+        <p role="note" className="flex items-start gap-3 rounded-[12px] border border-risk-medium bg-risk-medium/10 p-4 text-sm lg:col-span-12">
+          <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-risk-medium" />
+          <span>
+            <b>Costs are illustrative.</b> {plan.cost_disclaimer}
+          </span>
+        </p>
+      ) : null}
+      <Panel className="lg:col-span-12 xl:col-span-5" eyebrow="Plan" title="Budget use" delay={0}>
         <p className="text-[clamp(44px,6vw,72px)] font-semibold leading-none tracking-[-0.02em]">{fmtINR(plan.allocated_inr)}</p>
         <p className="mt-2 text-paint-2">allocated of {fmtINR(plan.budget_inr)} ({fmtPct(plan.allocated_inr, plan.budget_inr)})</p>
         <div className="mt-4 h-3 rounded-full bg-night" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used * 100)} aria-label="Budget used">
@@ -168,12 +179,23 @@ function PlanResult({ plan }) {
             <dt className="eyebrow text-[10px]">Segments treated</dt>
             <dd className="mt-1 text-2xl font-semibold">{fmtInt(selected.length)}</dd>
           </div>
-          <div className="bg-deck p-4">
-            <dt className="eyebrow text-[10px]">Expected risk reduction</dt>
-            <dd className="mt-1 text-2xl font-semibold">{fmtNum(plan.expected_risk_reduction_total)}</dd>
-            <dd className="text-[11px] text-paint-3">passport score points, summed</dd>
-          </div>
+          {hasReduction ? (
+            <div className="bg-deck p-4">
+              <dt className="eyebrow text-[10px]">Expected risk reduction</dt>
+              <dd className="mt-1 text-2xl font-semibold">{fmtNum(plan.expected_risk_reduction_total)}</dd>
+              <dd className="text-[11px] text-paint-3">passport score points, summed</dd>
+            </div>
+          ) : (
+            <div className="bg-deck p-4">
+              <dt className="eyebrow text-[10px]">Deferred</dt>
+              <dd className="mt-1 text-2xl font-semibold">{fmtInt(deferred)}</dd>
+              <dd className="text-[11px] text-paint-3">candidates that did not fit</dd>
+            </div>
+          )}
         </dl>
+        {!hasReduction && selected.length ? (
+          <p className="mt-3 text-xs text-paint-3">No expected risk reduction is shown: there are no verified effect studies for these treatments yet.</p>
+        ) : null}
         {byType.length ? (
           <div className="mt-6">
             <div className="mb-2 flex items-center justify-between">
@@ -189,7 +211,7 @@ function PlanResult({ plan }) {
         ) : null}
       </Panel>
 
-      <Panel className="lg:col-span-7" eyebrow="Priority order" title="Prioritised interventions" delay={80} bodyClass="p-3 sm:p-4">
+      <Panel className="lg:col-span-12 xl:col-span-7" eyebrow="Priority order" title="Prioritised interventions" delay={80} bodyClass="p-3 sm:p-4">
         {!selected.length ? (
           <Empty title="Nothing fits this budget" icon="info">No intervention fitted within the budget and limits. Try a larger budget.</Empty>
         ) : (
@@ -201,14 +223,20 @@ function PlanResult({ plan }) {
                   <div className="flex items-start gap-3">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paint font-display text-base font-black text-night">{i + 1}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold">{iv.label}</p>
+                      <p className="font-semibold">{s.title || iv.label}</p>
                       <Link to={`/passport/${s.er_id}`} className="num font-mono text-xs text-paint-2 hover:text-hivis">
                         {s.road_name ? `${s.road_name} · ` : ''}ER {s.er_id} →
                       </Link>
                     </div>
                     <div className="text-right">
                       <p className="num font-mono font-semibold">{fmtINR(s.estimated_cost_inr)}</p>
-                      <p className="num font-mono text-[11px] text-paint-3">−{fmtNum(s.expected_risk_reduction)} risk</p>
+                      <p className="num font-mono text-[11px] text-paint-3">
+                        {s.expected_risk_reduction != null
+                          ? `−${fmtNum(s.expected_risk_reduction)} risk`
+                          : s.safety_priority?.priority_score != null
+                            ? `priority ${fmtNum(s.safety_priority.priority_score, 0)}`
+                            : ''}
+                      </p>
                     </div>
                   </div>
                   {s.benefit_cost_ratio != null ? (

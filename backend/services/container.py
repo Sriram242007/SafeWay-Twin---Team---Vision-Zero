@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import secrets
 from dataclasses import dataclass
 
 from fastapi import Request
 
 from backend.config import Settings
 from backend.db import HazardReportStore, ParquetRoadDataStore, PostGISRoadDataStore, RoadDataStore
+from backend.db.user_store import UserStore
+from backend.security import LoginThrottle
 from backend.services.hazard_service import HazardApiService
 from backend.services.intervention_service import InterventionApiService
 from backend.services.road_service import RoadApiService
@@ -27,6 +30,9 @@ class ServiceContainer:
     hazard_service: HazardApiService
     vision_service: VisionApiService
     intervention_service: InterventionApiService
+    user_store: UserStore
+    auth_secret: str
+    login_throttle: LoginThrottle
 
 
 def build_service_container(settings: Settings) -> ServiceContainer:
@@ -51,6 +57,9 @@ def build_service_container(settings: Settings) -> ServiceContainer:
         hazard_service=HazardApiService(road_store, hazard_store),
         vision_service=VisionApiService(settings, road_store),
         intervention_service=InterventionApiService(road_store),
+        user_store=UserStore(settings.sqlite_db_path),
+        auth_secret=settings.auth_secret or secrets.token_hex(32),
+        login_throttle=LoginThrottle(),
     )
 
 

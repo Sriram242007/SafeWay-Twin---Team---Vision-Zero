@@ -1,8 +1,34 @@
 # API the frontend expects
 
-The SafeWay Twin frontend calls these endpoints. The backend does not exist yet, so this is the contract it
-should meet. Paths follow the backend brief (`/api/...`), **not** `docs/api_contract.md` (`/api/v1/passports`).
-The team needs to pick one and update the other.
+The SafeWay Twin frontend calls these endpoints, served by `backend/` under `/api/...`. Note that the older
+`docs/api_contract.md` still describes `/api/v1/...` paths for most of them.
+
+## Who can call what
+
+Drivers have no account. Road authority officials sign in and send `Authorization: Bearer <token>`.
+
+| Open to anyone | Signed-in officials only |
+|---|---|
+| `GET /api/health` | `GET /api/roads`, `/summary`, `/{er_id}`, `/{er_id}/risk` |
+| `POST /api/auth/login` | `GET /api/auth/me` |
+| `GET /api/driver/roads`, `/roads/{er_id}` | `GET /api/interventions`, `POST /api/interventions/optimize` |
+| `POST /api/speed/observe` | `POST /api/vision/analyze` |
+| `POST /api/hazards` | `GET /api/hazards` |
+
+A missing or expired token gets `401 AUTH_REQUIRED` or `401 INVALID_TOKEN`; the UI then returns to sign-in.
+
+```json
+// POST /api/auth/login
+{ "username": "name", "password": "..." }
+// 200
+{ "token": "...", "expires_in": 28800, "user": { "username": "name", "role": "authority" } }
+```
+
+Wrong details give `401 BAD_CREDENTIALS`; five failures in five minutes give `429 TOO_MANY_ATTEMPTS`.
+
+`GET /api/driver/roads` returns `{ "items": [{ "er_id", "road_name", "risk_tier" }] }` (a few critical roads).
+`GET /api/driver/roads/{er_id}` returns those plus `road_category`, `design_speed_kmph` and GeoJSON `geometry`,
+and nothing about population or facilities.
 
 All responses are JSON. Coordinates are EPSG:4326 (`lon`, `lat`); times are UTC ISO-8601.
 

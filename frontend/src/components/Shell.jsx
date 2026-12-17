@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { api } from '../api/client.js'
+import { useAuth } from '../auth/useAuth.js'
 import { fmtInt, fmtTime } from '../lib/format.js'
 import Icon from './Icon.jsx'
+
+const SIGN_IN = { to: '/login', km: '00', label: 'Official sign-in', short: 'Sign in', icon: 'arrow' }
 
 export const NAV = [
   { to: '/', km: '01', label: 'Dashboard', short: 'Home', icon: 'dashboard', end: true },
@@ -12,6 +15,12 @@ export const NAV = [
   { to: '/inspect', km: '05', label: 'AI Inspection', short: 'Inspect', icon: 'inspect' },
   { to: '/plan', km: '06', label: 'Intervention Planner', short: 'Plan', icon: 'plan' },
 ]
+
+/** Drivers see only their own screen and the way to sign in. */
+function useNav() {
+  const { status } = useAuth()
+  return status === 'official' ? NAV : [...NAV.filter((item) => item.to === '/drive'), SIGN_IN]
+}
 
 /** Polls /api/health every 30 s for the status lamp. */
 function useHealth() {
@@ -88,11 +97,12 @@ function Brand() {
 }
 
 function RouteNav() {
+  const items = useNav()
   return (
     <nav aria-label="Main" className="relative mt-10">
       <div className="lane-line-v absolute bottom-6 left-[15px] top-6" aria-hidden="true" />
       <ul className="relative space-y-1.5">
-        {NAV.map((item) => (
+        {items.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}
@@ -134,14 +144,15 @@ function RouteNav() {
 }
 
 function MobileNav() {
+  const items = useNav()
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-[1100] border-t border-seam bg-night/95 backdrop-blur lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <ul className="grid grid-cols-6">
-        {NAV.map((item) => (
+      <ul className="grid auto-cols-fr grid-flow-col">
+        {items.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}
@@ -159,6 +170,19 @@ function MobileNav() {
         ))}
       </ul>
     </nav>
+  )
+}
+
+function Account({ compact = false }) {
+  const { status, user, signOut } = useAuth()
+  if (status !== 'official') return null
+  return (
+    <span className="flex min-w-0 items-center justify-between gap-2">
+      {compact ? null : <span className="truncate font-mono text-sm">{user.username}</span>}
+      <button type="button" className="btn-quiet text-xs" onClick={signOut}>
+        Sign out
+      </button>
+    </span>
   )
 }
 
@@ -183,6 +207,7 @@ export default function Shell({ children }) {
         <RouteNav />
         <div className="mt-auto space-y-3 rounded-[12px] border border-seam bg-deck/70 p-4">
           <StatusLamp health={health} />
+          <Account />
           <div className="flex items-end justify-between">
             <div>
               <p className="eyebrow text-[9px]">Passports</p>
@@ -199,7 +224,10 @@ export default function Shell({ children }) {
       <div className="min-w-0">
         <header className="sticky top-0 z-[1000] flex items-center justify-between border-b border-seam bg-night/85 px-4 py-3 backdrop-blur lg:hidden">
           <Brand />
-          <StatusLamp health={health} compact />
+          <div className="flex items-center gap-3">
+            <Account compact />
+            <StatusLamp health={health} compact />
+          </div>
         </header>
 
         <main

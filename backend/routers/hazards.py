@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Query, status
 
 from backend.schemas.common import ErrorEnvelope
 from backend.schemas.hazards import HazardReportRequest, HazardReportResponse
+from backend.security import require_authority
 from backend.services import ServiceContainer, get_container
 
 router = APIRouter(prefix="/api/hazards", tags=["Hazard Reporting"])
@@ -31,6 +32,7 @@ def report_hazard(
 @router.get(
     "",
     response_model=list[HazardReportResponse],
+    dependencies=[Depends(require_authority)],
     summary="List recorded hazard reports",
     description="Lists persisted hazard reports, optionally filtered by ER_ID.",
 )

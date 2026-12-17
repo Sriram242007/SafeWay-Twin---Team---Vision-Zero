@@ -3,8 +3,11 @@
 Road safety command centre for Tamil Nadu's rural road network: React 19, Vite, Tailwind CSS v4,
 Leaflet, Recharts and React Router.
 
+`/drive` is open to anyone. Every other page needs a road authority sign-in, which the API also enforces.
+
 | Route | Page |
 |---|---|
+| `/login` | Choose: drive without an account, or sign in as a road authority official |
 | `/` | Dashboard: network size, risk tiers, critical roads, surface and treatment mix |
 | `/map` | Risk map: roads coloured by passport risk, filters by tier, district, category, school zones |
 | `/passport/:erId` | Road Safety Passport: shape, speed fit, contributing risks, evidence, recommendation |
@@ -14,7 +17,18 @@ Leaflet, Recharts and React Router.
 
 ## Run
 
-Needs Node 20+ and the SafeWay Twin API on port 8000 (see `API.md` for what it must serve).
+Needs Node 20+, Python and the processed passport data. Start the API first, from the repository root:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m backend.manage_users add yourname
+.venv\Scripts\python.exe -m uvicorn backend.main:app --port 8000
+```
+
+The second command creates a road authority account and asks for its password. There is no self-signup.
+Set `SAFEWAY_AUTH_SECRET` in `.env` to keep people signed in across server restarts.
+
+Then, in `frontend/`:
 
 ```powershell
 npm install

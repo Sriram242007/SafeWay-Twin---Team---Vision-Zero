@@ -127,13 +127,30 @@ function SpeedFit({ road }) {
   )
 }
 
+/** The API names factors after dataset columns; these are the words people read. */
+const FACTOR_LABEL = {
+  speed_geometry_gap_kmph: 'Speed-geometry gap',
+  sharp_curve_count: 'Sharp curves',
+  hairpin_count: 'Hairpin bends',
+  min_curve_radius_m: 'Tightest curve radius',
+  length_m: 'Segment length',
+  surface_clean: 'Road surface',
+  school_zone_flag: 'School zone',
+  pop_within_250m: 'People within 250 m',
+  habitations_250m: 'Habitations within 250 m',
+  nearest_habitation_m: 'Nearest habitation',
+  total_facilities_250m: 'Facilities within 250 m',
+  design_speed_kmph: 'Design speed',
+  advisory_speed_kmph: 'Curve advisory speed',
+}
+
 /** Accepts factors as strings or objects ({ code|factor, label, value, unit, contribution|points|weight, detail }). */
 function normaliseFactor(f) {
   if (typeof f === 'string') return { key: f, label: humanize(f) }
   const amount = f.contribution ?? f.points ?? f.weight ?? null
   return {
     key: f.code || f.factor || f.label,
-    label: f.label || humanize(f.code || f.factor),
+    label: FACTOR_LABEL[f.code] || f.label || humanize(f.code || f.factor),
     value: f.value,
     unit: f.unit,
     amount: typeof amount === 'number' ? amount : null,

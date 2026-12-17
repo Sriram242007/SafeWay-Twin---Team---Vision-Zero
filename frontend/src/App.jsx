@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
-import { Link, Route, Routes } from 'react-router'
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { useAuth } from './auth/useAuth.js'
 import Shell from './components/Shell.jsx'
 import { Loading } from './components/States.jsx'
 import { PageHeader } from './components/Layout.jsx'
@@ -10,6 +11,16 @@ const Passport = lazy(() => import('./pages/Passport.jsx'))
 const Driver = lazy(() => import('./pages/Driver.jsx'))
 const Inspection = lazy(() => import('./pages/Inspection.jsx'))
 const Planner = lazy(() => import('./pages/Planner.jsx'))
+const Login = lazy(() => import('./pages/Login.jsx'))
+
+/** Pages for road authority officials. The API enforces the same rule; this only avoids dead screens. */
+function OfficialOnly() {
+  const { status } = useAuth()
+  const location = useLocation()
+  if (status === 'checking') return <Loading label="Checking your sign-in" />
+  if (status !== 'official') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  return <Outlet />
+}
 
 function NotFound() {
   return (
@@ -27,13 +38,16 @@ export default function App() {
     <Shell>
       <Suspense fallback={<Loading label="Loading page" />}>
         <Routes>
-          <Route index element={<Dashboard />} />
-          <Route path="map" element={<RiskMap />} />
-          <Route path="passport" element={<Passport />} />
-          <Route path="passport/:erId" element={<Passport />} />
+          <Route path="login" element={<Login />} />
           <Route path="drive" element={<Driver />} />
-          <Route path="inspect" element={<Inspection />} />
-          <Route path="plan" element={<Planner />} />
+          <Route element={<OfficialOnly />}>
+            <Route index element={<Dashboard />} />
+            <Route path="map" element={<RiskMap />} />
+            <Route path="passport" element={<Passport />} />
+            <Route path="passport/:erId" element={<Passport />} />
+            <Route path="inspect" element={<Inspection />} />
+            <Route path="plan" element={<Planner />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

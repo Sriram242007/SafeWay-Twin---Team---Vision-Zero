@@ -5,6 +5,12 @@ import { buildSimulatedRoute, haversineM, lineCoords } from './geo.js'
 import { tierMeta, TIERS } from './risk.js'
 
 describe('api client', () => {
+  it('treats a missing road as an answer, not a missing feature', () => {
+    const missing = toApiError(404, { error: { code: 'SEGMENT_NOT_FOUND', message: 'No road segment found near you.' } })
+    expect(missing.isUnavailable).toBe(false)
+    expect(toApiError(404, null).isUnavailable).toBe(true)
+  })
+
   it('drops empty query values', () => {
     expect(buildUrl('/api/roads', { limit: 10, risk_tier: '', district_id: undefined, bbox: null, x: false })).toBe('/api/roads?limit=10&x=false')
   })

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import secrets
 from pathlib import Path
 
 import cv2
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from backend.config import Settings
 from backend.main import create_app
+from backend.security import AUTHORITY_ROLE, hash_password
 from backend.services import build_service_container
 from src.vision.pothole_detector import BoundingBoxDetection, PotholeDetectionResult
 
@@ -27,6 +29,11 @@ def api_client(tmp_path_factory: pytest.TempPathFactory) -> TestClient:
     container = build_service_container(settings)
     app = create_app(settings, container=container)
     with TestClient(app) as client:
+        # Most routes are for signed-in officials; sign the shared client in as one.
+        password = secrets.token_urlsafe(16)
+        container.user_store.create("test_official", hash_password(password), AUTHORITY_ROLE)
+        login = client.post("/api/auth/login", json={"username": "test_official", "password": password})
+        client.headers["Authorization"] = f"Bearer {login.json()['token']}"
         yield client
 
 

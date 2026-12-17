@@ -40,7 +40,7 @@ function NetworkPanel({ summary }) {
       </p>
       <p className="mt-2 text-paint-2">road segments carry a Road Safety Passport</p>
 
-      <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-seam bg-seam sm:grid-cols-4">
+      <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-seam bg-seam sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
         {[
           { label: 'High + critical', value: fmtInt(severe), hint: fmtPct(severe, total) },
           { label: 'School zones', value: fmtInt(summary.school_zone_segments), hint: fmtPct(summary.school_zone_segments, total) },

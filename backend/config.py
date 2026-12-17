@@ -52,6 +52,11 @@ class Settings(BaseModel):
     vision_pt_path: Path = Field(default=PROJECT_ROOT / "models" / "pothole" / "pothole_detector.pt")
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
 
+    # Road authority sign-in. Without a secret a random one is made at start-up,
+    # which signs everyone out whenever the server restarts.
+    auth_secret: str | None = Field(default=None)
+    auth_token_minutes: int = Field(default=480, ge=1, le=10080)
+
     # CORS origins for local Vite frontend
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
@@ -118,6 +123,8 @@ def build_settings_from_env() -> Settings:
             )
         ),
         max_upload_bytes=int(os.getenv("SAFEWAY_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024))),
+        auth_secret=os.getenv("SAFEWAY_AUTH_SECRET") or None,
+        auth_token_minutes=int(os.getenv("SAFEWAY_AUTH_TOKEN_MINUTES", "480")),
         cors_origins=_split_csv(cors_raw),
     )
 

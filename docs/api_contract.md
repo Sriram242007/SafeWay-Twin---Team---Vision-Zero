@@ -224,3 +224,9 @@ Submits a harsh-braking or community near-miss indicator linked to an `er_id` or
 
 ### `POST /api/v1/passports/{er_id}/verify`
 Records corrective-action completion evidence (after-photo / inspection timestamp), updates verification status (`verified_corrected`), and triggers Passport risk re-scoring.
+
+---
+
+## 9. Authentication and Driver Access (implemented under `/api`, not `/api/v1`)
+
+Drivers are anonymous. Road authority officials sign in with `POST /api/auth/login` and send `Authorization: Bearer <token>` on network, risk, vision and intervention routes. Accounts are created on the server with `python -m backend.manage_users add <username>`; there is no self-signup. The public driver screen uses `GET /api/driver/roads` and `GET /api/driver/roads/{er_id}`. Request and response shapes: `frontend/API.md`.

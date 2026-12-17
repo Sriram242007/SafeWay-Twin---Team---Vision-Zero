@@ -165,12 +165,14 @@ export default function Inspection() {
   }
 
   const hazards = state.result?.hazards || state.result?.detections || []
+  // Without pothole weights the API still measures visibility and returns it with the error.
+  const partialVisibility = state.error?.details?.visibility_analysis
   const visible = hazards.filter((h) => (h.confidence ?? 0) >= threshold && Array.isArray(h.bbox_norm) && h.bbox_norm.length === 4)
 
   return (
     <>
       <PageHeader km="05" eyebrow="Camera evidence" title="AI Road Inspection">
-        Upload a road photo. The backend's vision model marks potholes, people, animals and faded signs, and rates how visible the road is.
+        Upload a road photo. The backend's vision model marks potholes and rates how visible the road is.
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-12">
@@ -225,13 +227,16 @@ export default function Inspection() {
 
         <div className="space-y-4 lg:col-span-5">
           {state.error ? (
-            <div className="panel">
-              <ErrorState
-                error={state.error}
-                onRetry={analyze}
-                title={state.error.isUnavailable && state.error.code !== 'NETWORK_ERROR' ? 'Detection service not available yet' : undefined}
-              />
-            </div>
+            <>
+              <div className="panel">
+                <ErrorState
+                  error={state.error}
+                  onRetry={analyze}
+                  title={state.error.isUnavailable && state.error.code !== 'NETWORK_ERROR' ? 'Pothole detection not available yet' : undefined}
+                />
+              </div>
+              {partialVisibility ? <Visibility result={partialVisibility} /> : null}
+            </>
           ) : state.result ? (
             <>
               <Detections hazards={hazards} threshold={threshold} setThreshold={setThreshold} />
