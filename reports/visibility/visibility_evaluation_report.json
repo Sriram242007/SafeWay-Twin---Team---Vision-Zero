@@ -1,0 +1,138 @@
+{
+  "timestamp_utc": "2026-12-17T04:46:36.748726Z",
+  "dataset_audit": {
+    "indiascene365": {
+      "train_rows": 515,
+      "val_rows": 110,
+      "test_rows": 111,
+      "md5_overlap": 0,
+      "verified_lighting_counts": {
+        "train": {
+          "day": 515
+        },
+        "val": {
+          "day": 110
+        },
+        "test": {
+          "day": 111
+        }
+      }
+    },
+    "indiascene365_lighting_note": "All 736 IndiaScene365 images originate from Day2Rainy/Day2fog folders and carry verified lighting='day'.",
+    "acdc_gt_detection": {
+      "status": "METADATA_ONLY_MISSING_IMAGES",
+      "night_image_refs": {
+        "train": 200,
+        "val": 53,
+        "test": 125
+      },
+      "note": "ACDC image binaries are absent; used only for verified metadata inspection (no pixel fabrication)."
+    }
+  },
+  "model_selection": {
+    "selected_model": "random_forest",
+    "val_leaderboard": {
+      "logistic_regression": {
+        "val_macro_f1": 0.9816,
+        "val_accuracy": 0.9818
+      },
+      "random_forest": {
+        "val_macro_f1": 1.0,
+        "val_accuracy": 1.0
+      },
+      "gradient_boosting": {
+        "val_macro_f1": 0.9908,
+        "val_accuracy": 0.9909
+      }
+    }
+  },
+  "test_split_evaluation": {
+    "num_images": 111,
+    "accuracy": 0.991,
+    "macro_f1": 0.991,
+    "weighted_f1": 0.991,
+    "per_class_recall": {
+      "clear": 1.0,
+      "foggy": 0.9722,
+      "rainy": 1.0
+    },
+    "classification_report": {
+      "clear": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 37.0
+      },
+      "foggy": {
+        "precision": 1.0,
+        "recall": 0.9722222222222222,
+        "f1-score": 0.9859154929577465,
+        "support": 36.0
+      },
+      "rainy": {
+        "precision": 0.9743589743589743,
+        "recall": 1.0,
+        "f1-score": 0.987012987012987,
+        "support": 38.0
+      },
+      "accuracy": 0.990990990990991,
+      "macro avg": {
+        "precision": 0.9914529914529915,
+        "recall": 0.9907407407407408,
+        "f1-score": 0.9909761599902445,
+        "support": 111.0
+      },
+      "weighted avg": {
+        "precision": 0.9912219912219912,
+        "recall": 0.990990990990991,
+        "f1-score": 0.9909860473240756,
+        "support": 111.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "clear",
+        "foggy",
+        "rainy"
+      ],
+      "matrix": [
+        [
+          37,
+          0,
+          0
+        ],
+        [
+          0,
+          35,
+          1
+        ],
+        [
+          0,
+          0,
+          38
+        ]
+      ],
+      "plot_path": "reports\\visibility\\confusion_matrix_weather.png"
+    }
+  },
+  "cross_source_evaluation": {
+    "train_sources": [
+      "Day2Rainy/Day/Train A",
+      "Day2Rainy/Rainy/Train B",
+      "Day2fog/foggy/Train B"
+    ],
+    "test_sources": [
+      "Day2Rainy/Day/Test A",
+      "Day2Rainy/Rainy/Test B",
+      "Day2fog/foggy/Test B"
+    ],
+    "train_images": 600,
+    "test_images": 136,
+    "macro_f1": 0.8603,
+    "per_class_recall": {
+      "clear": 1.0,
+      "foggy": 0.5556,
+      "rainy": 1.0
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "timestamp_utc": "2026-12-17T04:46:36.748726Z",
+  "selected_model": "random_forest",
+  "feature_columns": [
+    "mean_luminance",
+    "std_luminance",
+    "p5_luminance",
+    "p95_luminance",
+    "michelson_contrast",
+    "rms_contrast",
+    "laplacian_var",
+    "sobel_edge_density",
+    "dark_channel_mean",
+    "dark_channel_p90",
+    "mean_saturation",
+    "std_saturation",
+    "blue_red_ratio",
+    "gray_world_deviation",
+    "low_visibility_index"
+  ],
+  "weather_classes": [
+    "clear",
+    "foggy",
+    "rainy"
+  ],
+  "lighting_classes": [
+    "day",
+    "night",
+    "unknown"
+  ],
+  "seed": 42,
+  "dataset": "IndiaScene365 (MD5-deduplicated)",
+  "acdc_metadata_status": "METADATA_ONLY_MISSING_IMAGES",
+  "val_leaderboard": {
+    "logistic_regression": {
+      "val_macro_f1": 0.9816,
+      "val_accuracy": 0.9818
+    },
+    "random_forest": {
+      "val_macro_f1": 1.0,
+      "val_accuracy": 1.0
+    },
+    "gradient_boosting": {
+      "val_macro_f1": 0.9908,
+      "val_accuracy": 0.9909
+    }
+  }
+}
