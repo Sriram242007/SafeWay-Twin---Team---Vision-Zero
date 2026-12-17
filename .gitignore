@@ -49,9 +49,7 @@ data/runtime/
 *.cpg
 *.geojson
 *.cache
-*.pt
 *.pth
-*.onnx
 *.pkl
 *.joblib
 
