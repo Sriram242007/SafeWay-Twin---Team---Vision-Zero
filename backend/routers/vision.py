@@ -1,0 +1,46 @@
+"""Pothole detection and OpenCV visibility intelligence router."""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from fastapi import APIRouter, Depends, File, Form, UploadFile
+
+from backend.schemas.common import ErrorEnvelope
+from backend.schemas.vision import VisionAnalyzeResponse
+from backend.services import ServiceContainer, get_container
+
+router = APIRouter(prefix="/api/vision", tags=["Vision & Visibility Intelligence"])
+
+
+@router.post(
+    "/analyze",
+    response_model=VisionAnalyzeResponse,
+    responses={
+        400: {"model": ErrorEnvelope},
+        404: {"model": ErrorEnvelope},
+        413: {"model": ErrorEnvelope},
+        503: {"model": ErrorEnvelope},
+    },
+    summary="Analyze road image for potholes and visibility conditions",
+    description=(
+        "Computes OpenCV visibility intelligence metrics and runs pothole detection when trained weights "
+        "are loaded. Returns 503 VISION_MODEL_UNAVAILABLE (with computed visibility_analysis in details) "
+        "when pothole model weights are not installed, rather than returning synthetic detections."
+    ),
+)
+async def analyze_vision_image(
+    file: UploadFile = File(..., description="Road image file (JPEG, PNG, or WebP)."),
+    lat: Optional[float] = Form(default=None, ge=-90.0, le=90.0),
+    lon: Optional[float] = Form(default=None, ge=-180.0, le=180.0),
+    er_id: Optional[int] = Form(default=None, gt=0),
+    container: ServiceContainer = Depends(get_container),
+) -> VisionAnalyzeResponse:
+    image_bytes = await file.read()
+    return container.vision_service.analyze(
+        image_bytes=image_bytes,
+        content_type=file.content_type,
+        er_id=er_id,
+        lat=lat,
+        lon=lon,
+    )

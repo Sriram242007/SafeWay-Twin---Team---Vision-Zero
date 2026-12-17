@@ -1,0 +1,128 @@
+"""Environment-based configuration for the SafeWay Twin FastAPI backend."""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(PROJECT_ROOT / ".env", override=False)
+
+
+def _split_csv(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+class Settings(BaseModel):
+    """Runtime settings loaded from environment variables (with safe project defaults)."""
+
+    service_name: str = Field(default="safeway-twin")
+    app_title: str = Field(default="SafeWay Twin (RoadGuard AI) API")
+    version: str = Field(default="0.1.0")
+    environment: str = Field(default="development")
+    host: str = Field(default="127.0.0.1")
+    port: int = Field(default=8000, ge=1, le=65535)
+
+    # Data & storage configuration
+    db_backend: Literal["parquet_sqlite", "postgres_postgis"] = Field(default="parquet_sqlite")
+    passport_parquet_path: Path = Field(
+        default=PROJECT_ROOT
+        / "data"
+        / "processed"
+        / "road_safety_passport"
+        / "tn_road_safety_passport_full.parquet"
+    )
+    passport_summary_json_path: Path = Field(
+        default=PROJECT_ROOT
+        / "data"
+        / "processed"
+        / "road_safety_passport"
+        / "passport_split_summary.json"
+    )
+    database_url: str | None = Field(default=None)
+    sqlite_db_path: Path = Field(default=PROJECT_ROOT / "data" / "runtime" / "safeway_runtime.db")
+
+    # Vision model paths
+    vision_onnx_path: Path = Field(default=PROJECT_ROOT / "models" / "pothole" / "pothole_detector.onnx")
+    vision_pt_path: Path = Field(default=PROJECT_ROOT / "models" / "pothole" / "pothole_detector.pt")
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
+
+    # CORS origins for local Vite frontend
+    cors_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
+    )
+
+
+def build_settings_from_env() -> Settings:
+    """Construct ``Settings`` from ``SAFEWAY_*`` environment variables."""
+    backend_mode = os.getenv("SAFEWAY_DB_BACKEND", "parquet_sqlite").strip().lower()
+    if backend_mode not in {"parquet_sqlite", "postgres_postgis"}:
+        raise ValueError(
+            f"Unsupported SAFEWAY_DB_BACKEND='{backend_mode}'. Expected 'parquet_sqlite' or 'postgres_postgis'."
+        )
+
+    cors_raw = os.getenv("SAFEWAY_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+    return Settings(
+        service_name=os.getenv("SAFEWAY_SERVICE_NAME", "safeway-twin"),
+        version=os.getenv("SAFEWAY_VERSION", "0.1.0"),
+        environment=os.getenv("SAFEWAY_ENV", "development"),
+        host=os.getenv("SAFEWAY_HOST", "127.0.0.1"),
+        port=int(os.getenv("SAFEWAY_PORT", "8000")),
+        db_backend=backend_mode,  # type: ignore[arg-type]
+        passport_parquet_path=Path(
+            os.getenv(
+                "SAFEWAY_PASSPORT_PARQUET",
+                str(
+                    PROJECT_ROOT
+                    / "data"
+                    / "processed"
+                    / "road_safety_passport"
+                    / "tn_road_safety_passport_full.parquet"
+                ),
+            )
+        ),
+        passport_summary_json_path=Path(
+            os.getenv(
+                "SAFEWAY_PASSPORT_SUMMARY_JSON",
+                str(
+                    PROJECT_ROOT
+                    / "data"
+                    / "processed"
+                    / "road_safety_passport"
+                    / "passport_split_summary.json"
+                ),
+            )
+        ),
+        database_url=os.getenv("SAFEWAY_DATABASE_URL") or None,
+        sqlite_db_path=Path(
+            os.getenv(
+                "SAFEWAY_SQLITE_PATH",
+                str(PROJECT_ROOT / "data" / "runtime" / "safeway_runtime.db"),
+            )
+        ),
+        vision_onnx_path=Path(
+            os.getenv(
+                "SAFEWAY_VISION_ONNX_PATH",
+                str(PROJECT_ROOT / "models" / "pothole" / "pothole_detector.onnx"),
+            )
+        ),
+        vision_pt_path=Path(
+            os.getenv(
+                "SAFEWAY_VISION_PT_PATH",
+                str(PROJECT_ROOT / "models" / "pothole" / "pothole_detector.pt"),
+            )
+        ),
+        max_upload_bytes=int(os.getenv("SAFEWAY_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024))),
+        cors_origins=_split_csv(cors_raw),
+    )
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Cached runtime settings instance."""
+    return build_settings_from_env()

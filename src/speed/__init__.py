@@ -1,6 +1,5 @@
 """Module 2: Speed–Geometry Intelligence package for RoadGuard AI (SafeWay Twin)."""
 
-from .route_warnings import RouteWarningEngine, simulate_route
 from .schemas import (
     AdvanceWarningEvent,
     AdvisoryCertificationStatus,
@@ -27,7 +26,23 @@ from .schemas import (
     WarningType,
     WeatherCondition,
 )
-from .speed_analyzer import PassportSpeedRepository, SpeedAnalyzer, SpeedProfileRegistry
+
+_LAZY_EXPORTS = {
+    "RouteWarningEngine": ".route_warnings",
+    "simulate_route": ".route_warnings",
+    "PassportSpeedRepository": ".speed_analyzer",
+    "SpeedAnalyzer": ".speed_analyzer",
+    "SpeedProfileRegistry": ".speed_analyzer",
+}
+
+
+def __getattr__(name: str):
+    if name in _LAZY_EXPORTS:
+        import importlib
+
+        mod = importlib.import_module(_LAZY_EXPORTS[name], __name__)
+        return getattr(mod, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
     "AdvanceWarningEvent",

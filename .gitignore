@@ -38,6 +38,8 @@ credentials*.json
 # Large raw & processed datasets / ML binaries (tracked via data/dataset_manifest.template.yaml)
 data/raw/
 data/processed/
+data/runtime/
+*.db
 *.parquet
 *.gpkg
 *.shp
