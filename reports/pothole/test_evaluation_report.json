@@ -1,0 +1,64 @@
+{
+  "timestamp_utc": "2026-12-16T10:18:02.551691Z",
+  "dataset": {
+    "name": "BharatPotHole",
+    "license": "CC BY 4.0",
+    "split_evaluated": "test",
+    "split_integrity": {
+      "train_images": 4735,
+      "val_images": 1068,
+      "test_images": 1185,
+      "train_sessions": 72,
+      "val_sessions": 43,
+      "test_sessions": 47,
+      "session_overlap": 0,
+      "md5_overlap": 0
+    }
+  },
+  "model": {
+    "architecture": "yolov8n",
+    "license": "AGPL-3.0 (Ultralytics)",
+    "evaluated_weights": "models\\pothole\\pothole_detector.pt",
+    "deployable_onnx": "models\\pothole\\pothole_detector.onnx",
+    "imgsz": 320,
+    "device": "cpu"
+  },
+  "metrics": {
+    "precision": 0.103,
+    "recall": 0.0797,
+    "mAP50": 0.0335,
+    "mAP50_95": 0.0095
+  },
+  "confusion_matrix": {
+    "labels": [
+      "pothole",
+      "background"
+    ],
+    "matrix": [
+      [
+        81,
+        511
+      ],
+      [
+        986,
+        0
+      ]
+    ],
+    "tp": 81,
+    "fp_background": 511,
+    "fn_missed_pothole": 986,
+    "plot_path": "reports\\pothole\\confusion_matrix.png"
+  },
+  "cpu_inference_latency": {
+    "num_images": 30,
+    "warmup_runs": 3,
+    "model_format": "onnx",
+    "device": "cpu",
+    "mean_ms": 11.49,
+    "median_ms": 11.35,
+    "p95_ms": 12.57,
+    "min_ms": 10.72,
+    "max_ms": 12.59,
+    "fps": 87.06
+  }
+}

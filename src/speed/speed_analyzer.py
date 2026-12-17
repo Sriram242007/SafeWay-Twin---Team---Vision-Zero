@@ -10,9 +10,8 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 from pyproj import Transformer
-from shapely import STRtree
+from shapely import STRtree, transform as shapely_transform_coords
 from shapely.geometry import LineString, Point
-from shapely.ops import transform as shapely_transform
 
 from .schemas import (
     AdvisoryCertificationStatus,
@@ -70,7 +69,11 @@ _METRIC_TO_WGS84 = Transformer.from_crs(TN_METRIC_CRS, WGS84_CRS, always_xy=True
 
 
 def _to_metric(geom: LineString | Point) -> LineString | Point:
-    return shapely_transform(_WGS84_TO_METRIC.transform, geom)
+    def _transform_fn(coords: np.ndarray) -> np.ndarray:
+        x, y = _WGS84_TO_METRIC.transform(coords[:, 0], coords[:, 1])
+        return np.column_stack([x, y])
+
+    return shapely_transform_coords(geom, _transform_fn)
 
 
 def _to_wgs84_point(x: float, y: float) -> GeoPoint:

@@ -1,0 +1,76 @@
+# SafeWay Twin — Pothole Detection Model Configuration (Module 3: Vision)
+
+project: "SafeWay Twin (RoadGuard AI)"
+module: "src/vision"
+task: "pothole_detection"
+random_seed: 42
+
+dataset:
+  name: "BharatPotHole"
+  license: "CC BY 4.0"
+  license_notes: "Permissive attribution license; processed leak-free splits in data/processed/bharatpothole_yolo/."
+  root_dir: "data/processed/bharatpothole_yolo"
+  data_yaml: "data/processed/bharatpothole_yolo/data.yaml"
+  manifest_csv: "data/processed/bharatpothole_yolo/bharatpothole_manifest.csv"
+  split_summary_json: "data/processed/bharatpothole_yolo/bharatpothole_split_summary.json"
+  num_classes: 1
+  class_names:
+    - "pothole"
+  split_policy: "video_session_grouped_stratified"
+  strict_leakage_checks: true
+
+model:
+  architecture: "yolov8n"
+  pretrained_weights: "yolov8n.pt"
+  license: "AGPL-3.0 (Ultralytics)"
+  license_notes: >
+    Ultralytics YOLOv8n is licensed under AGPL-3.0 for open-source/research use;
+    commercial closed-source deployment requires an Ultralytics Enterprise license
+    or swapping to an Apache-2.0/BSD-3-Clause detector (e.g., torchvision SSDLite MobileNetV3).
+  device: "cpu"
+  workers: 0
+
+experiments:
+  dev_experiment:
+    description: "Fast CPU smoke/development experiment on 10% of train split (never val/test)."
+    epochs: 1
+    imgsz: 320
+    batch: 16
+    fraction: 0.10
+    lr0: 0.01
+    patience: 5
+  baseline:
+    description: "Reproducible lightweight CPU baseline on full train split; val used only for checkpoint selection."
+    epochs: 2
+    imgsz: 320
+    batch: 16
+    fraction: 1.0
+    lr0: 0.01
+    patience: 5
+
+export:
+  format: "onnx"
+  opset: 12
+  simplify: false
+  dynamic: false
+  imgsz: 320
+  exported_onnx_path: "models/pothole/pothole_detector.onnx"
+  exported_pt_path: "models/pothole/pothole_detector.pt"
+  metadata_path: "models/pothole/model_metadata.json"
+
+inference:
+  device: "cpu"
+  conf_threshold: 0.25
+  iou_threshold: 0.45
+  max_detections: 100
+
+evaluation:
+  test_split: "test"
+  batch: 16
+  conf_threshold: 0.001
+  iou_threshold: 0.60
+  report_dir: "reports/pothole"
+  report_json: "reports/pothole/test_evaluation_report.json"
+  report_md: "reports/pothole/test_evaluation_summary.md"
+  confusion_matrix_png: "reports/pothole/confusion_matrix.png"
+  demo_output_dir: "reports/pothole/demo"
