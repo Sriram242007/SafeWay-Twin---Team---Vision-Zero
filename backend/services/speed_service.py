@@ -222,7 +222,11 @@ class SpeedApiService:
         if telemetry.er_id is not None:
             record = self._road_store.get_by_er_id(int(telemetry.er_id))
         else:
-            record = self._road_store.find_nearest_segment(lat=telemetry.lat, lon=telemetry.lon)
+            record = self._road_store.find_nearest_segment(
+                lat=telemetry.lat,
+                lon=telemetry.lon,
+                max_distance_m=self._config.max_snap_distance_m,
+            )
 
         er_id = int(record["ER_ID"])
         metric_geom, curves = self._get_metric_and_curves(record)

@@ -12,6 +12,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import shapely
+from pyproj import Transformer
+from shapely.ops import transform as shapely_transform
 
 from src.geospatial.geometry import RoadGeometry, build_road_geometry
 from src.geospatial.passport_repository import (
@@ -78,9 +80,10 @@ class RoadDataStore(ABC):
         *,
         lat: float,
         lon: float,
-        max_distance_deg: float = 0.02,
+        max_distance_m: float = 150.0,
+        max_distance_deg: float | None = None,
     ) -> dict[str, Any]:
-        """Find nearest road segment to WGS84 (lat, lon) coordinates."""
+        """Find nearest road segment to WGS84 (lat, lon) within metric radius (EPSG:32644)."""
 
 
 class ParquetRoadDataStore(RoadDataStore):
@@ -248,20 +251,35 @@ class ParquetRoadDataStore(RoadDataStore):
         ]
         return RoadQueryResult(total=total, limit=limit, offset=offset, records=records)
 
+    _WGS84_TO_UTM44N = Transformer.from_crs("EPSG:4326", "EPSG:32644", always_xy=True)
+
     def find_nearest_segment(
         self,
         *,
         lat: float,
         lon: float,
-        max_distance_deg: float = 0.02,
+        max_distance_m: float = 150.0,
+        max_distance_deg: float | None = None,
     ) -> dict[str, Any]:
         pt = shapely.Point(float(lon), float(lat))
         idx = int(self._strtree.nearest(pt))
         geom = self._geoms[idx]
-        dist_deg = float(pt.distance(geom))
-        if math.isnan(dist_deg) or dist_deg > max_distance_deg:
+
+        if max_distance_deg is not None:
+            dist_deg = float(pt.distance(geom))
+            if math.isnan(dist_deg) or dist_deg > max_distance_deg:
+                raise RoadNotFoundError(
+                    f"No road segment found near ({lat:.5f}, {lon:.5f}) within search radius."
+                )
+            return self._repo._row_to_dict(idx, include_geometry=True)
+
+        # Evaluate exact metric distance in EPSG:32644 (UTM 44N)
+        pt_utm = shapely_transform(self._WGS84_TO_UTM44N.transform, pt)
+        geom_utm = shapely_transform(self._WGS84_TO_UTM44N.transform, geom)
+        dist_m = float(pt_utm.distance(geom_utm))
+        if math.isnan(dist_m) or dist_m > max_distance_m:
             raise RoadNotFoundError(
-                f"No road segment found near ({lat:.5f}, {lon:.5f}) within search radius."
+                f"No road segment found within {max_distance_m:.0f} m of ({lat:.5f}, {lon:.5f})."
             )
         return self._repo._row_to_dict(idx, include_geometry=True)
 
@@ -435,20 +453,40 @@ class PostGISRoadDataStore(RoadDataStore):
         *,
         lat: float,
         lon: float,
-        max_distance_deg: float = 0.02,
+        max_distance_m: float = 150.0,
+        max_distance_deg: float | None = None,
     ) -> dict[str, Any]:
-        with self._engine.connect() as conn:
-            row = conn.execute(
-                self._text(
-                    "SELECT *, ST_AsBinary(geometry) AS geom_wkb "
-                    "FROM road_safety_passports "
-                    "WHERE ST_DWithin(geometry, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), :dist) "
-                    "ORDER BY geometry <-> ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) LIMIT 1"
-                ),
-                {"lon": float(lon), "lat": float(lat), "dist": float(max_distance_deg)},
-            ).mappings().first()
+        if max_distance_deg is not None:
+            with self._engine.connect() as conn:
+                row = conn.execute(
+                    self._text(
+                        "SELECT *, ST_AsBinary(geometry) AS geom_wkb "
+                        "FROM road_safety_passports "
+                        "WHERE ST_DWithin(geometry, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), :dist) "
+                        "ORDER BY geometry <-> ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) LIMIT 1"
+                    ),
+                    {"lon": float(lon), "lat": float(lat), "dist": float(max_distance_deg)},
+                ).mappings().first()
+        else:
+            with self._engine.connect() as conn:
+                row = conn.execute(
+                    self._text(
+                        "SELECT *, ST_AsBinary(geometry) AS geom_wkb "
+                        "FROM road_safety_passports "
+                        "WHERE ST_DWithin("
+                        "ST_Transform(geometry, 32644), "
+                        "ST_Transform(ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), 32644), "
+                        ":dist_m"
+                        ") "
+                        "ORDER BY ST_Transform(geometry, 32644) <-> "
+                        "ST_Transform(ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), 32644) LIMIT 1"
+                    ),
+                    {"lon": float(lon), "lat": float(lat), "dist_m": float(max_distance_m)},
+                ).mappings().first()
         if row is None:
-            raise RoadNotFoundError(f"No road segment found near ({lat:.5f}, {lon:.5f}).")
+            raise RoadNotFoundError(
+                f"No road segment found within {max_distance_m:.0f} m of ({lat:.5f}, {lon:.5f})."
+            )
         return self._row_to_canonical_dict(dict(row), include_geometry=True)
 
     @staticmethod

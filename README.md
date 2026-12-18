@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # RoadGuard AI (`SafeWay Twin`)
 
 **RoadGuard AI** is a software-based intelligent rural road and highway safety platform built in the `SafeWay Twin` repository. It connects digital road-design auditing, Speed–Geometry Intelligence, Dynamic Day–Night & Weather Visibility Assessment, camera-based hazard detection, and budget-aware infrastructure intervention planning.
@@ -73,6 +72,3 @@ See [docs/developer_setup.md](docs/developer_setup.md) for full instructions. To
 - [REST API Contract](docs/api_contract.md)
 - [Developer Environment Setup](docs/developer_setup.md)
 - [Dataset Manifest Template](data/dataset_manifest.template.yaml)
-=======
-# SafeWay-Twin---Team---Vision-Zero
->>>>>>> 95f9ef1bf230adf3731bad5e3961bee974ceecd4

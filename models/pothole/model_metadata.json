@@ -26,8 +26,8 @@
     "device": "cpu"
   },
   "artifacts": {
-    "pt_path": "models\\pothole\\pothole_detector.pt",
-    "onnx_path": "models\\pothole\\pothole_detector.onnx",
+    "pt_path": "models/pothole/pothole_detector.pt",
+    "onnx_path": "models/pothole/pothole_detector.onnx",
     "onnx_size_mb": 12.04
   }
 }

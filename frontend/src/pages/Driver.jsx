@@ -315,7 +315,7 @@ function ReportHazard({ position, erId }) {
           </div>
           {state.done ? (
             <p className="flex items-center gap-2 text-sm text-hivis" role="status">
-              <Icon name="check" size={16} /> Report received{state.done?.hazard_id || state.done?.id ? ` (#${state.done.hazard_id || state.done.id})` : ''}.
+              <Icon name="check" size={16} /> Report received{state.done?.report_id || state.done?.hazard_id || state.done?.id ? ` (#${state.done.report_id || state.done.hazard_id || state.done.id})` : ''}.
             </p>
           ) : null}
           {state.error ? <ErrorState error={state.error} compact /> : null}
@@ -396,6 +396,7 @@ export default function Driver() {
     setTrail([])
     setSpeed(null)
     setPosition(null)
+    setMatchedRoad(null)
   }
 
   const loadRoute = useCallback(async (id) => {

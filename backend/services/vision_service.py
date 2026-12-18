@@ -9,6 +9,7 @@ from backend.config import Settings
 from backend.db.road_store import RoadDataStore
 from backend.errors import ApiServiceError
 from backend.schemas.vision import VisionAnalyzeResponse, VisionModelInfo
+from src.vision.inference import VisibilityInferenceService
 from src.vision.pothole_detector import PotholeDetectorService
 from src.vision.visibility_analyzer import VisibilityAnalysisResult, VisibilityAnalyzerService
 
@@ -20,9 +21,24 @@ class VisionApiService:
         self._settings = settings
         self._road_store = road_store
         self._visibility = VisibilityAnalyzerService()
+        self._weather_classifier: Optional[VisibilityInferenceService] = None
+        self._weather_model_error: Optional[str] = None
         self._detector: Optional[PotholeDetectorService] = None
         self._model_error: Optional[str] = None
         self._try_load_detector()
+        self._try_load_weather_classifier()
+
+    def _try_load_weather_classifier(self) -> None:
+        if not self._settings.weather_model_path.exists():
+            self._weather_classifier = None
+            self._weather_model_error = f"Weather classifier not found at '{self._settings.weather_model_path.name}'."
+            return
+        try:
+            self._weather_classifier = VisibilityInferenceService(model_path=self._settings.weather_model_path)
+            self._weather_model_error = None
+        except Exception as exc:
+            self._weather_classifier = None
+            self._weather_model_error = f"Weather classifier failed to initialize: {exc}"
 
     def _try_load_detector(self) -> None:
         model_path: Path | None = None
@@ -90,6 +106,18 @@ class VisionApiService:
                 message=str(exc),
             ) from exc
 
+        weather_class = vis.weather_class
+        low_vis_index = vis.low_visibility_index
+        notes = list(vis.assessment_notes)
+        if self._weather_classifier is not None:
+            ml_vis = self._weather_classifier.assess_image(image_bytes)
+            weather_class = "day_clear" if ml_vis.weather_class.value == "clear" else ml_vis.weather_class.value
+            low_vis_index = ml_vis.visibility_score.score
+            notes.append(
+                f"Weather classified by {self._weather_classifier.model_name} "
+                f"(confidence={ml_vis.weather_confidence:.2f}, lighting={ml_vis.lighting.value})."
+            )
+
         # Never fabricate dummy pothole bounding boxes when the detector model is unavailable
         if self._detector is None:
             raise ApiServiceError(
@@ -114,12 +142,12 @@ class VisionApiService:
             ),
             pothole_count=det.pothole_count,
             hazards=det.hazards,
-            weather_class=vis.weather_class,
-            low_visibility_index=vis.low_visibility_index,
+            weather_class=weather_class,
+            low_visibility_index=low_vis_index,
             visibility_metrics=vis.visibility_metrics,
             inference_latency_ms=det.inference_latency_ms,
             er_id=er_id,
             lat=lat,
             lon=lon,
-            assessment_notes=vis.assessment_notes,
+            assessment_notes=notes,
         )

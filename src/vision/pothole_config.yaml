@@ -47,6 +47,45 @@ experiments:
     fraction: 1.0
     lr0: 0.01
     patience: 5
+  improved_cpu_320:
+    description: "Bounded CPU experiment at 320px with reduced mosaic/scale and fast warmup for small-pothole retention."
+    epochs: 6
+    imgsz: 320
+    batch: 16
+    fraction: 0.20
+    lr0: 0.01
+    warmup_epochs: 1.0
+    cos_lr: true
+    mosaic: 0.0
+    close_mosaic: 2
+    scale: 0.2
+    patience: 3
+  improved_cpu_640:
+    description: "Bounded CPU experiment at 640px native resolution to preserve <16px potholes."
+    epochs: 3
+    imgsz: 640
+    batch: 16
+    fraction: 0.20
+    lr0: 0.01
+    warmup_epochs: 0.5
+    cos_lr: true
+    mosaic: 0.0
+    close_mosaic: 1
+    scale: 0.2
+    patience: 3
+  improved_gpu_640:
+    description: "Full cloud-GPU training configuration (30 epochs, 640px, early stopping, cosine LR)."
+    epochs: 30
+    imgsz: 640
+    batch: 16
+    fraction: 1.0
+    lr0: 0.01
+    warmup_epochs: 2.0
+    cos_lr: true
+    mosaic: 0.3
+    close_mosaic: 10
+    scale: 0.2
+    patience: 8
 
 export:
   format: "onnx"

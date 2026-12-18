@@ -79,7 +79,9 @@ def train_and_export(
     cfg = load_vision_config(config_path)
     split_stats = verify_split_integrity(cfg)
 
-    exp_key = "dev_experiment" if mode == "dev" else "baseline"
+    exp_key = "dev_experiment" if mode == "dev" else mode
+    if exp_key not in cfg["experiments"]:
+        raise ValueError(f"Unknown experiment mode '{mode}'. Available: {list(cfg['experiments'].keys())}")
     exp_cfg = cfg["experiments"][exp_key]
     model_cfg = cfg["model"]
     exp_out_cfg = cfg["export"]
@@ -105,6 +107,11 @@ def train_and_export(
         batch=run_batch,
         fraction=run_fraction,
         lr0=float(exp_cfg["lr0"]),
+        warmup_epochs=float(exp_cfg.get("warmup_epochs", 3.0)),
+        cos_lr=bool(exp_cfg.get("cos_lr", False)),
+        mosaic=float(exp_cfg.get("mosaic", 1.0)),
+        close_mosaic=int(exp_cfg.get("close_mosaic", 10)),
+        scale=float(exp_cfg.get("scale", 0.5)),
         patience=int(exp_cfg["patience"]),
         seed=run_seed,
         deterministic=True,
@@ -125,9 +132,15 @@ def train_and_export(
     if not best_pt.exists():
         raise FileNotFoundError(f"Trained weights not found in {save_dir / 'weights'}")
 
-    out_pt = PROJECT_ROOT / exp_out_cfg["exported_pt_path"]
-    out_onnx = PROJECT_ROOT / exp_out_cfg["exported_onnx_path"]
-    out_meta = PROJECT_ROOT / exp_out_cfg["metadata_path"]
+    if mode in ("dev", "baseline"):
+        out_pt = PROJECT_ROOT / exp_out_cfg["exported_pt_path"]
+        out_onnx = PROJECT_ROOT / exp_out_cfg["exported_onnx_path"]
+        out_meta = PROJECT_ROOT / exp_out_cfg["metadata_path"]
+    else:
+        cand_dir = PROJECT_ROOT / "models" / "pothole" / "candidates" / run_name
+        out_pt = cand_dir / "pothole_detector.pt"
+        out_onnx = cand_dir / "pothole_detector.onnx"
+        out_meta = cand_dir / "candidate_metadata.json"
     out_pt.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(best_pt, out_pt)
 
@@ -176,7 +189,11 @@ def train_and_export(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train and export SafeWay Twin pothole detector.")
-    parser.add_argument("--mode", choices=["dev", "baseline"], default="baseline")
+    parser.add_argument(
+        "--mode",
+        choices=["dev", "baseline", "improved_cpu_320", "improved_cpu_640", "improved_gpu_640"],
+        default="baseline",
+    )
     parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH))
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--imgsz", type=int, default=None)

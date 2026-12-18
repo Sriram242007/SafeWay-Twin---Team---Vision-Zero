@@ -1,7 +1,7 @@
 task: detect
 mode: train
 model: yolov8n.pt
-data: C:\Users\Sriram.S\SafeWay Twin\data\processed\bharatpothole_yolo\data.yaml
+data: data/processed/bharatpothole_yolo/data.yaml
 epochs: 1
 time: null
 patience: 5
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: cpu
 workers: 0
-project: C:\Users\Sriram.S\SafeWay Twin\runs\pothole
+project: runs/pothole
 name: yolov8n_dev_e1_sz320
 exist_ok: true
 pretrained: true
@@ -113,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: ultralytics-tracker.yaml
-save_dir: C:\Users\Sriram.S\SafeWay Twin\runs\pothole\yolov8n_dev_e1_sz320
+save_dir: runs/pothole/yolov8n_dev_e1_sz320
