@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-16T10:11:26.152615Z",
+  "timestamp_utc": "2026-12-18T08:13:09.151068Z",
   "mode": "baseline",
   "architecture": "yolov8n",
   "pretrained_weights": "yolov8n.pt",
@@ -29,5 +29,67 @@
     "pt_path": "models/pothole/pothole_detector.pt",
     "onnx_path": "models/pothole/pothole_detector.onnx",
     "onnx_size_mb": 12.04
+  },
+  "latest_validated_candidate": {
+    "mode": "improved_cpu_320",
+    "production_checkpoint_replaced": false,
+    "selected_epoch": 4,
+    "total_epochs": 5,
+    "hyperparameters": {
+      "epochs": 5,
+      "imgsz": 320,
+      "export_imgsz": 320,
+      "batch": 16,
+      "fraction": 1.0,
+      "lr0": 0.01,
+      "warmup_epochs": 1.0,
+      "cos_lr": true,
+      "mosaic": 0.5,
+      "close_mosaic": 1,
+      "scale": 0.2,
+      "patience": 3,
+      "seed": 42,
+      "device": "cpu"
+    },
+    "artifacts": {
+      "pt_path": "models/pothole/candidates/yolov8n_improved_cpu_320_e5_sz320/pothole_detector.pt",
+      "onnx_path": "models/pothole/candidates/yolov8n_improved_cpu_320_e5_sz320/pothole_detector.onnx",
+      "onnx_size_mb": 12.04
+    },
+    "val_metrics": {
+      "precision": 0.1236,
+      "recall": 0.1415,
+      "mAP50": 0.0494,
+      "mAP50_95": 0.0162
+    },
+    "test_metrics": {
+      "precision": 0.1655,
+      "recall": 0.1321,
+      "mAP50": 0.0646,
+      "mAP50_95": 0.0201
+    },
+    "cpu_inference_latency": {
+      "runtime": "onnxruntime 1.32.0 (CPUExecutionProvider)",
+      "cpu": "13th Gen Intel Core i5-13420H (12 cores)",
+      "mean_ms": 15.68,
+      "median_ms": 15.59,
+      "p95_ms": 16.5,
+      "fps": 63.76
+    }
+  },
+  "cloud_gpu_recommended_config": {
+    "mode": "improved_gpu_640",
+    "epochs": 30,
+    "imgsz": 640,
+    "batch": 16,
+    "fraction": 1.0,
+    "lr0": 0.01,
+    "warmup_epochs": 2.0,
+    "cos_lr": true,
+    "mosaic": 0.3,
+    "close_mosaic": 10,
+    "scale": 0.2,
+    "patience": 8,
+    "seed": 42
   }
 }

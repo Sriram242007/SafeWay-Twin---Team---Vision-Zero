@@ -79,6 +79,28 @@ class InterpretableVisibilityScore(BaseModel):
     )
 
 
+class NighttimeScreeningAssessment(BaseModel):
+    """Non-certified OpenCV nighttime / low-light screening output (separate from weather)."""
+
+    screening_status: Literal["likely_nighttime_or_low_light", "borderline_low_light", "likely_daytime"]
+    nighttime_risk_score: float = Field(..., ge=0.0, le=1.0)
+    mean_luminance: float = Field(..., ge=0.0, le=255.0)
+    p95_luminance: float = Field(..., ge=0.0, le=255.0)
+    michelson_contrast: float = Field(..., ge=0.0, le=1.0)
+    rms_contrast: float = Field(..., ge=0.0, le=1.0)
+    laplacian_var: float = Field(..., ge=0.0)
+    sobel_edge_density: float = Field(..., ge=0.0, le=1.0)
+    dark_channel_mean: float = Field(..., ge=0.0, le=1.0)
+    low_visibility_index: float = Field(..., ge=0.0, le=1.0)
+    screening_notes: list[str] = Field(..., min_length=1)
+    is_verified_night_label: Literal[False] = False
+    is_certified_visibility_measurement: Literal[False] = False
+    disclaimer: str = (
+        "Heuristic OpenCV low-light screening only; NOT a verified nighttime label "
+        "and NOT a certified measurement of physical road visibility."
+    )
+
+
 def decode_bgr_image(image_input: Union[str, Path, bytes, np.ndarray]) -> tuple[np.ndarray, str]:
     """Decode BGR image from file path, raw bytes, or numpy ndarray."""
     if isinstance(image_input, np.ndarray):
@@ -237,4 +259,54 @@ def compute_interpretable_low_visibility_score(
         weather_prior_contrib=round(weather_contrib, 4),
         lighting_penalty_contrib=round(lighting_contrib, 4),
         reasons=reasons,
+    )
+
+
+def compute_nighttime_screening_assessment(
+    features: ImageQualityFeatures,
+) -> NighttimeScreeningAssessment:
+    """Screen for nighttime / severe low-light conditions using OpenCV brightness, contrast, and sharpness."""
+    notes: list[str] = []
+    if features.mean_luminance < 60.0 and features.p95_luminance < 160.0:
+        status: Literal["likely_nighttime_or_low_light", "borderline_low_light", "likely_daytime"] = (
+            "likely_nighttime_or_low_light"
+        )
+        notes.append(
+            f"Low mean luminance ({features.mean_luminance:.1f}/255) and bounded peak luminance "
+            f"(p95={features.p95_luminance:.1f}) indicate nighttime or severe low-light conditions."
+        )
+    elif features.mean_luminance < 80.0:
+        status = "borderline_low_light"
+        notes.append(
+            f"Moderate-low luminance ({features.mean_luminance:.1f}/255, p95={features.p95_luminance:.1f}) "
+            "indicates dusk, heavy shadow, or headlight-glare low-light conditions."
+        )
+    else:
+        status = "likely_daytime"
+        notes.append(
+            f"Mean luminance ({features.mean_luminance:.1f}/255) is consistent with daytime illumination."
+        )
+
+    if features.rms_contrast < 0.18:
+        notes.append(f"Low RMS contrast ({features.rms_contrast:.3f}) reduces road-surface separability.")
+    if features.laplacian_var < 300.0:
+        notes.append(f"Reduced sharpness (Laplacian var={features.laplacian_var:.1f}) degrades hazard edges.")
+
+    lum_term = float(np.clip((80.0 - features.mean_luminance) / 80.0, 0.0, 1.0))
+    rms_term = float(np.clip((0.22 - features.rms_contrast) / 0.22, 0.0, 1.0))
+    blur_term = float(np.clip((350.0 - features.laplacian_var) / 350.0, 0.0, 1.0))
+    risk_score = float(np.clip(0.60 * lum_term + 0.25 * rms_term + 0.15 * blur_term, 0.0, 1.0))
+
+    return NighttimeScreeningAssessment(
+        screening_status=status,
+        nighttime_risk_score=round(risk_score, 4),
+        mean_luminance=features.mean_luminance,
+        p95_luminance=features.p95_luminance,
+        michelson_contrast=features.michelson_contrast,
+        rms_contrast=features.rms_contrast,
+        laplacian_var=features.laplacian_var,
+        sobel_edge_density=features.sobel_edge_density,
+        dark_channel_mean=features.dark_channel_mean,
+        low_visibility_index=features.low_visibility_index,
+        screening_notes=notes,
     )

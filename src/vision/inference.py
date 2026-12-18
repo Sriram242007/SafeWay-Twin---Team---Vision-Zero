@@ -22,7 +22,9 @@ from src.speed import (
 from .image_quality import (
     ImageQualityFeatures,
     InterpretableVisibilityScore,
+    NighttimeScreeningAssessment,
     compute_interpretable_low_visibility_score,
+    compute_nighttime_screening_assessment,
     extract_image_quality_features,
 )
 from .visibility_classifier import (
@@ -46,6 +48,7 @@ class VisibilityAssessmentResult(BaseModel):
     speed_weather_condition: SpeedWeatherCondition
     image_quality: ImageQualityFeatures
     visibility_score: InterpretableVisibilityScore
+    nighttime_screening: NighttimeScreeningAssessment
     is_brightness_certified_visibility: Literal[False] = False
     inference_latency_ms: float = Field(..., ge=0.0)
     device: str = "cpu"
@@ -137,6 +140,7 @@ class VisibilityInferenceService:
             weather_confidence=pred_conf,
             lighting=lighting.value,
         )
+        night_screen = compute_nighttime_screening_assessment(features)
         speed_weather = map_to_speed_weather_condition(lighting, pred_weather)
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
@@ -167,6 +171,7 @@ class VisibilityInferenceService:
             speed_weather_condition=speed_weather,
             image_quality=features,
             visibility_score=vis_score,
+            nighttime_screening=night_screen,
             inference_latency_ms=round(latency_ms, 2),
             device="cpu",
             api_assess_payload=api_payload,

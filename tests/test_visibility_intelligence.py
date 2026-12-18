@@ -114,6 +114,19 @@ def test_cpu_inference_and_road_segment_integration() -> None:
     local_res = svc.assess_image(local_img)
     assert local_res.lighting == LightingCondition.UNKNOWN
     assert local_res.is_lighting_verified is False
+    assert local_res.nighttime_screening.is_verified_night_label is False
+    assert local_res.nighttime_screening.is_certified_visibility_measurement is False
+
+    # 2b. Actual evening/nighttime dashcam image triggers nighttime screening without fabricating verified label
+    night_imgs = sorted(
+        (PROJECT_ROOT / "data" / "processed" / "bharatpothole_yolo" / "test" / "images").glob("20250430190719_*.jpg")
+    )
+    if night_imgs:
+        night_res = svc.assess_image(night_imgs[0])
+        assert night_res.lighting == LightingCondition.UNKNOWN
+        assert night_res.nighttime_screening.screening_status == "likely_nighttime_or_low_light"
+        assert night_res.nighttime_screening.is_verified_night_label is False
+        assert night_res.nighttime_screening.is_certified_visibility_measurement is False
 
     # 3. Road segment integration with Module 2 SpeedAnalyzer (ER_ID=1044404)
     repo = PassportSpeedRepository.from_er_ids([1044404])
