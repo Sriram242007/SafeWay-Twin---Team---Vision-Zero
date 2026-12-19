@@ -604,6 +604,7 @@ def test_backend_risk_intelligence_endpoints(tmp_path) -> None:
         vision_onnx_path=tmp_path / "missing.onnx",
         vision_pt_path=tmp_path / "missing.pt",
         weather_model_path=tmp_path / "missing_weather.joblib",
+        day_night_model_path=tmp_path / "missing_day_night.joblib",
     )
     container = build_service_container(settings)
     app = create_app(settings, container=container)
@@ -683,3 +684,19 @@ def test_backend_risk_intelligence_endpoints(tmp_path) -> None:
         # 4. Unknown segment -> 404
         r_404 = client.get("/api/roads/999999999/assessment", headers=headers)
         assert r_404.status_code == 404
+
+
+def test_day_night_classifier_integration_with_engine() -> None:
+    from src.vision.day_night_classifier import DayNightClassifierService
+
+    dn_svc = DayNightClassifierService()
+    engine = RiskIntelligenceEngine(day_night_classifier=dn_svc.classify_image)
+    passport = _make_passport(passport_risk_score=22.0, risk_tier=RiskTier.LOW)
+
+    dark_img = _make_sample_image_bytes(brightness=20)
+    res = engine.assess_segment(passport=passport, image_input=dark_img)
+    assert res.visibility_assessment.lighting.lighting_class in {"day", "night"}
+    assert res.visibility_assessment.lighting.is_verified is False
+    assert res.visibility_assessment.lighting.source_type == LightingSourceType.DAY_NIGHT_CLASSIFIER
+    assert res.visibility_assessment.lighting.status == "ml_predicted_unverified"
+    assert res.road_risk_score.historical_passport_risk_score == pytest.approx(22.0)

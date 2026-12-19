@@ -65,15 +65,25 @@ class RiskIntelligenceApiService:
         self._speed_service = speed_service
         self._vision_service = vision_service
         self._nighttime_service = nighttime_service
+        self._day_night_classifier = None
+        if settings.day_night_model_path.exists():
+            try:
+                from src.vision.day_night_classifier import DayNightClassifierService
+
+                self._day_night_classifier = DayNightClassifierService(settings.day_night_model_path)
+            except Exception:
+                self._day_night_classifier = None
 
     def _build_engine(self, *, include_nighttime: bool = False) -> RiskIntelligenceEngine:
         """Build engine reusing already-loaded detector/classifier instances (no extra model loads)."""
         night_det = None
         if include_nighttime and self._nighttime_service._detector is not None:  # noqa: SLF001
             night_det = self._nighttime_service._detector  # noqa: SLF001
+        dn_fn = self._day_night_classifier.classify_image if self._day_night_classifier is not None else None
         return RiskIntelligenceEngine(
             pothole_detector=self._vision_service._detector,  # noqa: SLF001
             weather_classifier=self._vision_service._weather_classifier,  # noqa: SLF001
+            day_night_classifier=dn_fn,
             nighttime_detector=night_det,
         )
 

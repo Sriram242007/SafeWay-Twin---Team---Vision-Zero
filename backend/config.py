@@ -62,6 +62,7 @@ class Settings(BaseModel):
     nighttime_imgsz: int = Field(default=640, ge=160, le=1280)
     nighttime_conf_threshold: float = Field(default=0.25, gt=0.0, lt=1.0)
     weather_model_path: Path = Field(default=PROJECT_ROOT / "models" / "visibility" / "weather_classifier.joblib")
+    day_night_model_path: Path = Field(default=PROJECT_ROOT / "models" / "visibility" / "day_night_classifier.joblib")
     morth_priors_path: Path = Field(
         default=PROJECT_ROOT / "data" / "processed" / "morth" / "morth_risk_priors.json"
     )
@@ -124,6 +125,10 @@ def build_settings_from_env() -> Settings:
         weather_model_path=_resolve_project_path(
             os.getenv("SAFEWAY_WEATHER_MODEL_PATH"),
             PROJECT_ROOT / "models" / "visibility" / "weather_classifier.joblib",
+        ),
+        day_night_model_path=_resolve_project_path(
+            os.getenv("SAFEWAY_DAY_NIGHT_MODEL_PATH"),
+            PROJECT_ROOT / "models" / "visibility" / "day_night_classifier.joblib",
         ),
         morth_priors_path=_resolve_project_path(
             os.getenv("SAFEWAY_MORTH_PRIORS_PATH"),

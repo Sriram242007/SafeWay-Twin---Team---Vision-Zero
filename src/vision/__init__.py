@@ -36,6 +36,7 @@ _LAZY_EXPORTS = {
     "NighttimeImageCondition": ".nighttime_hazard_detector",
     "NighttimeModelProvenance": ".nighttime_hazard_detector",
     "ProcessingLatencyBreakdown": ".nighttime_hazard_detector",
+    "DayNightClassifierService": ".day_night_classifier",
 }
 
 
@@ -50,6 +51,7 @@ def __getattr__(name: str):
 
 __all__ = [
     "BoundingBoxDetection",
+    "DayNightClassifierService",
     "FEATURE_COLUMNS",
     "ImageQualityFeatures",
     "InterpretableVisibilityScore",
