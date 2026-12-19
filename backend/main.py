@@ -15,6 +15,7 @@ from backend.routers import (
     hazards_router,
     health_router,
     interventions_router,
+    risk_router,
     roads_router,
     speed_router,
     vision_router,
@@ -54,6 +55,7 @@ def create_app(
             {"name": "Hazard Reporting", "description": "Driver/community hazard persistence."},
             {"name": "Vision & Visibility Intelligence", "description": "OpenCV visibility scoring and pothole inference."},
             {"name": "Intervention Optimizer", "description": "Budget-aware engineering intervention prioritization."},
+            {"name": "Risk Intelligence Engine", "description": "Centralized, strictly separated multi-module risk assessments."},
         ],
         lifespan=_lifespan,
     )
@@ -81,6 +83,7 @@ def create_app(
     # Road authority officials only.
     official = [Depends(require_authority)]
     app.include_router(roads_router, dependencies=official)
+    app.include_router(risk_router, dependencies=official)
     app.include_router(vision_router, dependencies=official)
     app.include_router(interventions_router, dependencies=official)
 

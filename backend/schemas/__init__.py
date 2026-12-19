@@ -8,6 +8,7 @@ from .interventions import (
     InterventionOptimizeResponse,
     SelectedInterventionItem,
 )
+from .risk import RiskAssessRequest
 from .roads import (
     CentroidPoint,
     ContributingFactorDTO,
@@ -34,6 +35,7 @@ __all__ = [
     "InterventionOptimizeRequest",
     "InterventionOptimizeResponse",
     "NetworkSummaryResponse",
+    "RiskAssessRequest",
     "RiskConfidenceDTO",
     "RoadDetailResponse",
     "RoadListItem",

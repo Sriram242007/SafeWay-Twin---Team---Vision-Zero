@@ -14,6 +14,7 @@ from backend.security import LoginThrottle
 from backend.services.hazard_service import HazardApiService
 from backend.services.intervention_service import InterventionApiService
 from backend.services.nighttime_service import NighttimeHazardApiService
+from backend.services.risk_intelligence_service import RiskIntelligenceApiService
 from backend.services.road_service import RoadApiService
 from backend.services.speed_service import SpeedApiService
 from backend.services.vision_service import VisionApiService
@@ -32,6 +33,7 @@ class ServiceContainer:
     vision_service: VisionApiService
     nighttime_service: NighttimeHazardApiService
     intervention_service: InterventionApiService
+    risk_service: RiskIntelligenceApiService
     user_store: UserStore
     auth_secret: str
     login_throttle: LoginThrottle
@@ -50,16 +52,27 @@ def build_service_container(settings: Settings) -> ServiceContainer:
         )
 
     hazard_store = HazardReportStore(settings.sqlite_db_path)
+    speed_service = SpeedApiService(road_store)
+    vision_service = VisionApiService(settings, road_store)
+    nighttime_service = NighttimeHazardApiService(settings, road_store)
     return ServiceContainer(
         settings=settings,
         road_store=road_store,
         hazard_store=hazard_store,
         road_service=RoadApiService(road_store, hazard_store),
-        speed_service=SpeedApiService(road_store),
+        speed_service=speed_service,
         hazard_service=HazardApiService(road_store, hazard_store),
-        vision_service=VisionApiService(settings, road_store),
-        nighttime_service=NighttimeHazardApiService(settings, road_store),
+        vision_service=vision_service,
+        nighttime_service=nighttime_service,
         intervention_service=InterventionApiService(road_store),
+        risk_service=RiskIntelligenceApiService(
+            settings=settings,
+            road_store=road_store,
+            hazard_store=hazard_store,
+            speed_service=speed_service,
+            vision_service=vision_service,
+            nighttime_service=nighttime_service,
+        ),
         user_store=UserStore(settings.sqlite_db_path),
         auth_secret=settings.auth_secret or secrets.token_hex(32),
         login_throttle=LoginThrottle(),
