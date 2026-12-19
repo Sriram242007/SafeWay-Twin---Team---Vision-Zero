@@ -135,6 +135,7 @@ function Visibility({ result }) {
 }
 
 export default function Inspection() {
+  const [mode, setMode] = useState('pothole')
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState(null)
   const [meta, setMeta] = useState({ lat: '', lon: '', er_id: '' })
@@ -157,7 +158,10 @@ export default function Inspection() {
     if (!file) return
     setState({ loading: true, error: null, result: null })
     try {
-      const result = await api.analyzeImage(file, meta)
+      const result =
+        mode === 'night'
+          ? await api.analyzeNightHazards(file, meta)
+          : await api.analyzeImage(file, meta)
       setState({ loading: false, error: null, result })
     } catch (error) {
       setState({ loading: false, error, result: null })
@@ -168,12 +172,37 @@ export default function Inspection() {
   // Without pothole weights the API still measures visibility and returns it with the error.
   const partialVisibility = state.error?.details?.visibility_analysis
   const visible = hazards.filter((h) => (h.confidence ?? 0) >= threshold && Array.isArray(h.bbox_norm) && h.bbox_norm.length === 4)
+  const imgCond = state.result?.image_condition
+  const procTime = state.result?.processing_time_ms
+  const prov = state.result?.model_provenance
 
   return (
     <>
       <PageHeader km="05" eyebrow="Camera evidence" title="AI Road Inspection">
-        Upload a road photo. The backend's vision model marks potholes and rates how visible the road is.
+        Upload a road photo for pothole inspection or nighttime road-user &amp; hazard detection with OpenCV visibility screening.
       </PageHeader>
+
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Inspection mode">
+        {[
+          ['pothole', 'Pothole & Visibility'],
+          ['night', 'Nighttime Hazard Detection'],
+        ].map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={mode === k}
+            onClick={() => {
+              setMode(k)
+              setState({ loading: false, error: null, result: null })
+            }}
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              mode === k ? 'border-hivis bg-hivis text-hivis-ink' : 'border-seam-2 text-paint-2 hover:text-paint'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
@@ -240,8 +269,36 @@ export default function Inspection() {
           ) : state.result ? (
             <>
               <Detections hazards={hazards} threshold={threshold} setThreshold={setThreshold} />
-              <Visibility result={state.result} />
-              {state.result.model ? (
+              {imgCond ? (
+                <Panel eyebrow="Image condition" title={humanize(imgCond.visibility_tier)} delay={100}>
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="eyebrow text-[10px]">Lighting</p>
+                      <p className="mt-0.5 font-semibold">{humanize(imgCond.lighting)}{imgCond.is_low_light_proxy ? ' (low-light proxy)' : ''}</p>
+                    </div>
+                    <div>
+                      <p className="eyebrow text-[10px]">Low-visibility score</p>
+                      <p className="num mt-0.5 font-mono font-semibold">{fmtNum(imgCond.low_visibility_score, 2)}</p>
+                    </div>
+                    <div>
+                      <p className="eyebrow text-[10px]">Luminance</p>
+                      <p className="num mt-0.5 font-mono">{fmtNum(imgCond.mean_luminance, 1)} / 255</p>
+                    </div>
+                    <div>
+                      <p className="eyebrow text-[10px]">Processing time</p>
+                      <p className="num mt-0.5 font-mono">{procTime ? `${fmtNum(procTime.total_ms, 1)} ms` : '—'}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-[11px] text-paint-3">{imgCond.disclaimer}</p>
+                </Panel>
+              ) : (
+                <Visibility result={state.result} />
+              )}
+              {prov ? (
+                <p className="px-1 font-mono text-[11px] text-paint-3">
+                  Model: {prov.model_name} ({prov.device}) · trained_on_acdc={String(prov.trained_on_acdc)} · pothole={prov.pothole_model_status}
+                </p>
+              ) : state.result.model ? (
                 <p className="px-1 font-mono text-[11px] text-paint-3">Model: {typeof state.result.model === 'string' ? state.result.model : JSON.stringify(state.result.model)}</p>
               ) : null}
             </>

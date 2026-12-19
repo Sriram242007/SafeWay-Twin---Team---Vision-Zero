@@ -30,4 +30,5 @@ class HealthResponse(BaseModel):
     passports_loaded: int = Field(..., ge=0)
     storage_backend: str
     pothole_model_loaded: bool
+    nighttime_detector_loaded: bool = False
     visibility_engine_ready: bool = True

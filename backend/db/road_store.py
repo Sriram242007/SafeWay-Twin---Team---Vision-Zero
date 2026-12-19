@@ -12,8 +12,52 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import shapely
-from pyproj import Transformer
 from shapely.ops import transform as shapely_transform
+
+try:
+    from pyproj import Transformer as _PyprojTransformer
+
+    _WGS84_TO_UTM44N_FN = _PyprojTransformer.from_crs(
+        "EPSG:4326", "EPSG:32644", always_xy=True
+    ).transform
+except ImportError:
+    def _WGS84_TO_UTM44N_FN(lon: float, lat: float) -> tuple[float, float]:
+        """Pure-math WGS84 -> UTM Zone 44N (EPSG:32644) fallback when pyproj is unavailable."""
+        a = 6378137.0
+        f = 1.0 / 298.257223563
+        e2 = 2.0 * f - f * f
+        ep2 = e2 / (1.0 - e2)
+        k0 = 0.9996
+        lon0 = math.radians(81.0)
+        lat_r = math.radians(lat)
+        lon_r = math.radians(lon)
+        sin_l, cos_l, tan_l = math.sin(lat_r), math.cos(lat_r), math.tan(lat_r)
+        n = a / math.sqrt(1.0 - e2 * sin_l * sin_l)
+        t = tan_l * tan_l
+        c = ep2 * cos_l * cos_l
+        a_t = cos_l * (lon_r - lon0)
+        m = a * (
+            (1.0 - e2 / 4.0 - 3.0 * e2**2 / 64.0 - 5.0 * e2**3 / 256.0) * lat_r
+            - (3.0 * e2 / 8.0 + 3.0 * e2**2 / 32.0 + 45.0 * e2**3 / 1024.0) * math.sin(2.0 * lat_r)
+            + (15.0 * e2**2 / 256.0 + 45.0 * e2**3 / 1024.0) * math.sin(4.0 * lat_r)
+            - (35.0 * e2**3 / 3072.0) * math.sin(6.0 * lat_r)
+        )
+        easting = 500000.0 + k0 * n * (
+            a_t
+            + (1.0 - t + c) * a_t**3 / 6.0
+            + (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * ep2) * a_t**5 / 120.0
+        )
+        northing = k0 * (
+            m
+            + n
+            * tan_l
+            * (
+                a_t**2 / 2.0
+                + (5.0 - t + 9.0 * c + 4.0 * c * c) * a_t**4 / 24.0
+                + (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * ep2) * a_t**6 / 720.0
+            )
+        )
+        return easting, northing
 
 from src.geospatial.geometry import RoadGeometry, build_road_geometry
 from src.geospatial.passport_repository import (
@@ -251,8 +295,6 @@ class ParquetRoadDataStore(RoadDataStore):
         ]
         return RoadQueryResult(total=total, limit=limit, offset=offset, records=records)
 
-    _WGS84_TO_UTM44N = Transformer.from_crs("EPSG:4326", "EPSG:32644", always_xy=True)
-
     def find_nearest_segment(
         self,
         *,
@@ -274,8 +316,8 @@ class ParquetRoadDataStore(RoadDataStore):
             return self._repo._row_to_dict(idx, include_geometry=True)
 
         # Evaluate exact metric distance in EPSG:32644 (UTM 44N)
-        pt_utm = shapely_transform(self._WGS84_TO_UTM44N.transform, pt)
-        geom_utm = shapely_transform(self._WGS84_TO_UTM44N.transform, geom)
+        pt_utm = shapely_transform(_WGS84_TO_UTM44N_FN, pt)
+        geom_utm = shapely_transform(_WGS84_TO_UTM44N_FN, geom)
         dist_m = float(pt_utm.distance(geom_utm))
         if math.isnan(dist_m) or dist_m > max_distance_m:
             raise RoadNotFoundError(

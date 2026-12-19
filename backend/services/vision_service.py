@@ -9,7 +9,6 @@ from backend.config import Settings
 from backend.db.road_store import RoadDataStore
 from backend.errors import ApiServiceError
 from backend.schemas.vision import VisionAnalyzeResponse, VisionModelInfo
-from src.vision.inference import VisibilityInferenceService
 from src.vision.pothole_detector import PotholeDetectorService
 from src.vision.visibility_analyzer import VisibilityAnalysisResult, VisibilityAnalyzerService
 
@@ -21,7 +20,7 @@ class VisionApiService:
         self._settings = settings
         self._road_store = road_store
         self._visibility = VisibilityAnalyzerService()
-        self._weather_classifier: Optional[VisibilityInferenceService] = None
+        self._weather_classifier = None
         self._weather_model_error: Optional[str] = None
         self._detector: Optional[PotholeDetectorService] = None
         self._model_error: Optional[str] = None
@@ -34,6 +33,8 @@ class VisionApiService:
             self._weather_model_error = f"Weather classifier not found at '{self._settings.weather_model_path.name}'."
             return
         try:
+            from src.vision.inference import VisibilityInferenceService
+
             self._weather_classifier = VisibilityInferenceService(model_path=self._settings.weather_model_path)
             self._weather_model_error = None
         except Exception as exc:

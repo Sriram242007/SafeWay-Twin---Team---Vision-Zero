@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from pydantic import BaseModel
 
 from backend.schemas.common import ErrorEnvelope
+from backend.schemas.vision import NighttimeHazardAnalyzeResponse
 from backend.services import ServiceContainer, get_container
 
 router = APIRouter(prefix="/api/driver", tags=["Driver (no sign-in)"])
@@ -59,4 +60,38 @@ def driver_road(segment_id: str, container: ServiceContainer = Depends(get_conta
         road_category=road.road_category,
         design_speed_kmph=road.design_speed_kmph,
         geometry=road.geometry,
+    )
+
+
+@router.post(
+    "/night-hazards/analyze",
+    response_model=NighttimeHazardAnalyzeResponse,
+    responses={
+        400: {"model": ErrorEnvelope},
+        404: {"model": ErrorEnvelope},
+        413: {"model": ErrorEnvelope},
+        503: {"model": ErrorEnvelope},
+    },
+    summary="Driver nighttime road-user and hazard check (no sign-in)",
+    description=(
+        "Runs OpenCV visibility screening and pretrained COCO YOLOv8n road-user/obstacle detection "
+        "on an uploaded dashcam frame (CPU inference). Provenance explicitly marks trained_on_acdc=false."
+    ),
+)
+async def driver_analyze_night_hazards(
+    file: UploadFile = File(..., description="Road image file (JPEG, PNG, or WebP)."),
+    lat: Optional[float] = Form(default=None, ge=-90.0, le=90.0),
+    lon: Optional[float] = Form(default=None, ge=-180.0, le=180.0),
+    er_id: Optional[int] = Form(default=None, gt=0),
+    include_pothole: bool = Form(default=False),
+    container: ServiceContainer = Depends(get_container),
+) -> NighttimeHazardAnalyzeResponse:
+    image_bytes = await file.read()
+    return container.nighttime_service.analyze(
+        image_bytes=image_bytes,
+        content_type=file.content_type,
+        er_id=er_id,
+        lat=lat,
+        lon=lon,
+        include_pothole=include_pothole,
     )

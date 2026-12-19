@@ -30,6 +30,12 @@ _LAZY_EXPORTS = {
     "VisibilityAssessmentResult": ".inference",
     "VisibilityInferenceService": ".inference",
     "map_to_speed_weather_condition": ".inference",
+    "NighttimeHazardBox": ".nighttime_hazard_detector",
+    "NighttimeHazardDetectionResult": ".nighttime_hazard_detector",
+    "NighttimeHazardDetectorService": ".nighttime_hazard_detector",
+    "NighttimeImageCondition": ".nighttime_hazard_detector",
+    "NighttimeModelProvenance": ".nighttime_hazard_detector",
+    "ProcessingLatencyBreakdown": ".nighttime_hazard_detector",
 }
 
 
@@ -49,8 +55,14 @@ __all__ = [
     "InterpretableVisibilityScore",
     "LatencyBenchmarkResult",
     "LightingCondition",
+    "NighttimeHazardBox",
+    "NighttimeHazardDetectionResult",
+    "NighttimeHazardDetectorService",
+    "NighttimeImageCondition",
+    "NighttimeModelProvenance",
     "PotholeDetectionResult",
     "PotholeDetectorService",
+    "ProcessingLatencyBreakdown",
     "SegmentVisibilitySpeedIntegrationResult",
     "VerifiedSourceLabel",
     "VisibilityAnalysisResult",

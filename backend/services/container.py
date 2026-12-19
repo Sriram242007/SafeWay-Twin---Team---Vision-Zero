@@ -13,6 +13,7 @@ from backend.db.user_store import UserStore
 from backend.security import LoginThrottle
 from backend.services.hazard_service import HazardApiService
 from backend.services.intervention_service import InterventionApiService
+from backend.services.nighttime_service import NighttimeHazardApiService
 from backend.services.road_service import RoadApiService
 from backend.services.speed_service import SpeedApiService
 from backend.services.vision_service import VisionApiService
@@ -29,6 +30,7 @@ class ServiceContainer:
     speed_service: SpeedApiService
     hazard_service: HazardApiService
     vision_service: VisionApiService
+    nighttime_service: NighttimeHazardApiService
     intervention_service: InterventionApiService
     user_store: UserStore
     auth_secret: str
@@ -56,6 +58,7 @@ def build_service_container(settings: Settings) -> ServiceContainer:
         speed_service=SpeedApiService(road_store),
         hazard_service=HazardApiService(road_store, hazard_store),
         vision_service=VisionApiService(settings, road_store),
+        nighttime_service=NighttimeHazardApiService(settings, road_store),
         intervention_service=InterventionApiService(road_store),
         user_store=UserStore(settings.sqlite_db_path),
         auth_secret=settings.auth_secret or secrets.token_hex(32),

@@ -165,6 +165,26 @@ export const api = {
     return request('/api/vision/analyze', { method: 'POST', form, timeoutMs: 60000, ...opts })
   },
 
+  /** Authority AI Inspection: nighttime road-user & hazard detection. */
+  analyzeNightHazards: (file, meta = {}, opts) => {
+    const form = new FormData()
+    form.append('file', file)
+    for (const [k, v] of Object.entries(meta)) {
+      if (v !== undefined && v !== null && v !== '') form.append(k, String(v))
+    }
+    return request('/api/vision/night-hazards', { method: 'POST', form, timeoutMs: 60000, ...opts })
+  },
+
+  /** Driver Access (public, no sign-in): nighttime road-user & hazard check. */
+  driverNightHazards: (file, meta = {}, opts) => {
+    const form = new FormData()
+    form.append('file', file)
+    for (const [k, v] of Object.entries(meta)) {
+      if (v !== undefined && v !== null && v !== '') form.append(k, String(v))
+    }
+    return request('/api/driver/night-hazards/analyze', { method: 'POST', form, timeoutMs: 60000, ...opts })
+  },
+
   interventions: (params, opts) => request('/api/interventions', { query: params, ...opts }),
   optimizeInterventions: (body, opts) => request('/api/interventions/optimize', { method: 'POST', json: body, ...opts }),
 }

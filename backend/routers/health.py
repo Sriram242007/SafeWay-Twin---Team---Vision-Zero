@@ -24,5 +24,6 @@ def get_health(container: ServiceContainer = Depends(get_container)) -> HealthRe
         passports_loaded=container.road_store.total_segments(),
         storage_backend=container.road_store.backend_name,
         pothole_model_loaded=container.vision_service.pothole_model_loaded,
+        nighttime_detector_loaded=container.nighttime_service.is_available,
         visibility_engine_ready=True,
     )

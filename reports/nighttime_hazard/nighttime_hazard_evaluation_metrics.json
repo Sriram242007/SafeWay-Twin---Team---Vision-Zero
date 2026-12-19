@@ -1,0 +1,230 @@
+{
+  "timestamp_utc": "2026-12-19T05:10:09.537051Z",
+  "dataset": {
+    "name": "ACDC night/val (official geographical split)",
+    "num_images_evaluated": 106,
+    "official_instance_bbox_gt_available": false,
+    "semantic_mask_gt_used_for_audit": true,
+    "min_mask_presence_pixels": 400,
+    "min_box_mask_hit_ratio": 0.1
+  },
+  "model": {
+    "name": "yolov8n (COCO-80 pretrained baseline)",
+    "weights_path": "D:\\Road Safety Hackathon\\SafeWay-Twin---Team---Vision-Zero\\yolov8n.pt",
+    "trained_on_acdc": false,
+    "device": "cpu",
+    "cpu_info": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+    "imgsz": 640,
+    "conf_threshold": 0.25,
+    "iou_threshold": 0.45,
+    "pothole_model_overwritten": false
+  },
+  "official_instance_detection_metrics": {
+    "precision": null,
+    "recall": null,
+    "mAP50": null,
+    "mAP50_95": null,
+    "reason": "Unavailable: official ACDC gt_detection COCO instance bounding-box JSONs are not present. Semantic segmentation masks (*_gt_labelIds.png) cannot produce verified instance-level mAP."
+  },
+  "semantic_mask_audit_per_class": {
+    "person": {
+      "gt_images_present": 56,
+      "image_level_tp": 19,
+      "image_level_fp": 5,
+      "image_level_fn": 37,
+      "image_level_presence_precision": 0.7917,
+      "image_level_presence_recall": 0.3393,
+      "predicted_boxes": 38,
+      "boxes_hitting_mask_ge10pct": 30,
+      "boxes_missing_mask_lt10pct": 8,
+      "box_over_mask_precision_proxy": 0.7895,
+      "mean_confidence": 0.4797
+    },
+    "bicycle": {
+      "gt_images_present": 26,
+      "image_level_tp": 2,
+      "image_level_fp": 0,
+      "image_level_fn": 24,
+      "image_level_presence_precision": 1.0,
+      "image_level_presence_recall": 0.0769,
+      "predicted_boxes": 2,
+      "boxes_hitting_mask_ge10pct": 2,
+      "boxes_missing_mask_lt10pct": 0,
+      "box_over_mask_precision_proxy": 1.0,
+      "mean_confidence": 0.3547
+    },
+    "car": {
+      "gt_images_present": 88,
+      "image_level_tp": 64,
+      "image_level_fp": 2,
+      "image_level_fn": 24,
+      "image_level_presence_precision": 0.9697,
+      "image_level_presence_recall": 0.7273,
+      "predicted_boxes": 116,
+      "boxes_hitting_mask_ge10pct": 98,
+      "boxes_missing_mask_lt10pct": 18,
+      "box_over_mask_precision_proxy": 0.8448,
+      "mean_confidence": 0.4627
+    },
+    "motorcycle": {
+      "gt_images_present": 13,
+      "image_level_tp": 0,
+      "image_level_fp": 1,
+      "image_level_fn": 13,
+      "image_level_presence_precision": 0.0,
+      "image_level_presence_recall": 0.0,
+      "predicted_boxes": 1,
+      "boxes_hitting_mask_ge10pct": 0,
+      "boxes_missing_mask_lt10pct": 1,
+      "box_over_mask_precision_proxy": 0.0,
+      "mean_confidence": 0.3862
+    },
+    "bus": {
+      "gt_images_present": 0,
+      "image_level_tp": 0,
+      "image_level_fp": 4,
+      "image_level_fn": 0,
+      "image_level_presence_precision": 0.0,
+      "image_level_presence_recall": null,
+      "predicted_boxes": 4,
+      "boxes_hitting_mask_ge10pct": 0,
+      "boxes_missing_mask_lt10pct": 4,
+      "box_over_mask_precision_proxy": 0.0,
+      "mean_confidence": 0.5544
+    },
+    "truck": {
+      "gt_images_present": 7,
+      "image_level_tp": 1,
+      "image_level_fp": 3,
+      "image_level_fn": 6,
+      "image_level_presence_precision": 0.25,
+      "image_level_presence_recall": 0.1429,
+      "predicted_boxes": 4,
+      "boxes_hitting_mask_ge10pct": 1,
+      "boxes_missing_mask_lt10pct": 3,
+      "box_over_mask_precision_proxy": 0.25,
+      "mean_confidence": 0.4185
+    },
+    "train": {
+      "gt_images_present": 20,
+      "image_level_tp": 7,
+      "image_level_fp": 3,
+      "image_level_fn": 13,
+      "image_level_presence_precision": 0.7,
+      "image_level_presence_recall": 0.35,
+      "predicted_boxes": 10,
+      "boxes_hitting_mask_ge10pct": 7,
+      "boxes_missing_mask_lt10pct": 3,
+      "box_over_mask_precision_proxy": 0.7,
+      "mean_confidence": 0.6058
+    },
+    "traffic light": {
+      "gt_images_present": 16,
+      "image_level_tp": 6,
+      "image_level_fp": 8,
+      "image_level_fn": 10,
+      "image_level_presence_precision": 0.4286,
+      "image_level_presence_recall": 0.375,
+      "predicted_boxes": 24,
+      "boxes_hitting_mask_ge10pct": 13,
+      "boxes_missing_mask_lt10pct": 11,
+      "box_over_mask_precision_proxy": 0.5417,
+      "mean_confidence": 0.4179
+    },
+    "stop sign": {
+      "gt_images_present": 95,
+      "image_level_tp": 1,
+      "image_level_fp": 0,
+      "image_level_fn": 94,
+      "image_level_presence_precision": 1.0,
+      "image_level_presence_recall": 0.0105,
+      "predicted_boxes": 1,
+      "boxes_hitting_mask_ge10pct": 1,
+      "boxes_missing_mask_lt10pct": 0,
+      "box_over_mask_precision_proxy": 1.0,
+      "mean_confidence": 0.3921
+    }
+  },
+  "image_condition_summary": {
+    "mean_luminance_avg": 41.6,
+    "mean_luminance_min": 11.43,
+    "mean_luminance_max": 75.99,
+    "low_visibility_score_avg": 0.2923
+  },
+  "cpu_latency_ms": {
+    "total_mean_ms": 951.91,
+    "total_median_ms": 570.51,
+    "total_p95_ms": 3251.59,
+    "total_min_ms": 478.77,
+    "total_max_ms": 7052.35,
+    "object_detection_mean_ms": 816.45,
+    "visibility_screening_mean_ms": 128.85,
+    "effective_fps": 1.05
+  },
+  "false_positive_examples": [
+    {
+      "filename": "GOPR0356_frame_000488_rgb_anon.png",
+      "annotated_image": "D:\\Road Safety Hackathon\\SafeWay-Twin---Team---Vision-Zero\\reports\\nighttime_hazard\\examples\\fp_example_1_GOPR0356_frame_000488_rgb_anon.jpg",
+      "mean_luminance": 31.052,
+      "fp_labels": [
+        "person",
+        "person",
+        "person"
+      ],
+      "worst_fp_conf": 0.4401,
+      "num_low_overlap_boxes": 3
+    },
+    {
+      "filename": "GOPR0351_frame_000124_rgb_anon.png",
+      "annotated_image": "D:\\Road Safety Hackathon\\SafeWay-Twin---Team---Vision-Zero\\reports\\nighttime_hazard\\examples\\fp_example_2_GOPR0351_frame_000124_rgb_anon.jpg",
+      "mean_luminance": 54.251,
+      "fp_labels": [
+        "bus",
+        "car"
+      ],
+      "worst_fp_conf": 0.8668,
+      "num_low_overlap_boxes": 2
+    },
+    {
+      "filename": "GOPR0356_frame_000479_rgb_anon.png",
+      "annotated_image": "D:\\Road Safety Hackathon\\SafeWay-Twin---Team---Vision-Zero\\reports\\nighttime_hazard\\examples\\fp_example_3_GOPR0356_frame_000479_rgb_anon.jpg",
+      "mean_luminance": 23.362,
+      "fp_labels": [
+        "train",
+        "person"
+      ],
+      "worst_fp_conf": 0.7318,
+      "num_low_overlap_boxes": 2
+    }
+  ],
+  "false_negative_examples": [
+    {
+      "filename": "GOPR0351_frame_000141_rgb_anon.png",
+      "annotated_image": "D:\\Road Safety Hackathon\\SafeWay-Twin---Team---Vision-Zero\\reports\\nighttime_hazard\\examples\\fn_example_1_GOPR0351_frame_000141_rgb_anon.jpg",
+      "mean_luminance": 46.288,
+      "missed_classes_px": {
+        "bicycle": 132914
+      }
+    },
+    {
+      "filename": "GOPR0356_frame_000452_rgb_anon.png",
+      "annotated_image": "D:\\Road Safety Hackathon\\SafeWay-Twin---Team---Vision-Zero\\reports\\nighttime_hazard\\examples\\fn_example_2_GOPR0356_frame_000452_rgb_anon.jpg",
+      "mean_luminance": 58.16,
+      "missed_classes_px": {
+        "person": 50560
+      }
+    },
+    {
+      "filename": "GOPR0356_frame_000464_rgb_anon.png",
+      "annotated_image": "D:\\Road Safety Hackathon\\SafeWay-Twin---Team---Vision-Zero\\reports\\nighttime_hazard\\examples\\fn_example_3_GOPR0356_frame_000464_rgb_anon.jpg",
+      "mean_luminance": 30.22,
+      "missed_classes_px": {
+        "person": 3621,
+        "bicycle": 31981,
+        "motorcycle": 4075
+      }
+    }
+  ],
+  "total_fp_candidate_frames": 39,
+  "total_fn_candidate_frames": 32
+}

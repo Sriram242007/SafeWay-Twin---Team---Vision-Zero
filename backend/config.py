@@ -58,6 +58,9 @@ class Settings(BaseModel):
     # Vision & risk model paths
     vision_onnx_path: Path = Field(default=PROJECT_ROOT / "models" / "pothole" / "pothole_detector.onnx")
     vision_pt_path: Path = Field(default=PROJECT_ROOT / "models" / "pothole" / "pothole_detector.pt")
+    nighttime_model_path: Path = Field(default=PROJECT_ROOT / "yolov8n.pt")
+    nighttime_imgsz: int = Field(default=640, ge=160, le=1280)
+    nighttime_conf_threshold: float = Field(default=0.25, gt=0.0, lt=1.0)
     weather_model_path: Path = Field(default=PROJECT_ROOT / "models" / "visibility" / "weather_classifier.joblib")
     morth_priors_path: Path = Field(
         default=PROJECT_ROOT / "data" / "processed" / "morth" / "morth_risk_priors.json"
@@ -112,6 +115,12 @@ def build_settings_from_env() -> Settings:
             os.getenv("SAFEWAY_VISION_PT_PATH"),
             PROJECT_ROOT / "models" / "pothole" / "pothole_detector.pt",
         ),
+        nighttime_model_path=_resolve_project_path(
+            os.getenv("SAFEWAY_NIGHTTIME_MODEL_PATH"),
+            PROJECT_ROOT / "yolov8n.pt",
+        ),
+        nighttime_imgsz=int(os.getenv("SAFEWAY_NIGHTTIME_IMGSZ", "640")),
+        nighttime_conf_threshold=float(os.getenv("SAFEWAY_NIGHTTIME_CONF", "0.25")),
         weather_model_path=_resolve_project_path(
             os.getenv("SAFEWAY_WEATHER_MODEL_PATH"),
             PROJECT_ROOT / "models" / "visibility" / "weather_classifier.joblib",

@@ -327,6 +327,62 @@ function ReportHazard({ position, erId }) {
 
 /* ---------------------------------------------------------------- page */
 
+function NightHazardCheck({ position, erId }) {
+  const inputRef = useRef(null)
+  const [state, setState] = useState({ loading: false, error: null, result: null })
+  const onFile = async (file) => {
+    if (!file) return
+    setState({ loading: true, error: null, result: null })
+    try {
+      const result = await api.driverNightHazards(file, {
+        lat: position?.lat,
+        lon: position?.lon,
+        er_id: erId,
+      })
+      setState({ loading: false, error: null, result })
+    } catch (error) {
+      setState({ loading: false, error, result: null })
+    }
+  }
+  const res = state.result
+  return (
+    <Panel eyebrow="Nighttime camera check" title="Detect hazards ahead" delay={180}>
+      <p className="text-xs text-paint-2">
+        Upload a nighttime dashcam frame to screen low-light conditions and detect road users (pretrained COCO baseline; not trained on ACDC).
+      </p>
+      <div className="mt-3 flex items-center gap-2">
+        <button type="button" className="btn-ghost text-xs" disabled={state.loading} onClick={() => inputRef.current?.click()}>
+          <Icon name="inspect" size={15} /> {state.loading ? 'Checking…' : 'Check night frame'}
+        </button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={(e) => {
+            onFile(e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+      </div>
+      {state.error ? <div className="mt-3"><ErrorState error={state.error} compact /></div> : null}
+      {res ? (
+        <div className="mt-3 space-y-2 rounded-[10px] border border-seam bg-night/50 p-3 text-xs">
+          <p className="font-semibold text-paint">{res.driver_alert_summary}</p>
+          <p className="num font-mono text-paint-3">
+            Visibility: {res.image_condition?.visibility_tier} (LVI {fmtNum(res.image_condition?.low_visibility_score, 2)}, lum {fmtNum(res.image_condition?.mean_luminance, 0)}) · {fmtNum(res.processing_time_ms?.total_ms, 0)} ms
+          </p>
+          {res.detected_classes?.length ? (
+            <p className="text-paint-2">
+              Classes: {Object.entries(res.class_counts || {}).map(([k, v]) => `${k} (${v})`).join(', ')}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </Panel>
+  )
+}
+
 export default function Driver() {
   const [params, setParams] = useSearchParams()
   const [mode, setMode] = useState('sim')
@@ -730,6 +786,7 @@ export default function Driver() {
         <div className="flex flex-col gap-4 lg:col-span-5">
           <SpeedNotes result={result} />
           <ReportHazard position={position} erId={result?.matched_er_id ?? simRoad?.er_id} />
+          <NightHazardCheck position={position} erId={result?.matched_er_id ?? simRoad?.er_id} />
         </div>
       </div>
     </>
