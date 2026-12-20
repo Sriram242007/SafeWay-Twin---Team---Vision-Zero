@@ -51,7 +51,7 @@ data/runtime/
 *.cache
 *.pth
 *.pkl
-*.joblib
+
 
 # Frontend & Node artifacts
 node_modules/
