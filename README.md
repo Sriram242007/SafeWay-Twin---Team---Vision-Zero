@@ -1,181 +1,191 @@
-<div align="center">
-
-# 🛣️ RoadGuard AI
+# 🛣️ SafeWay Twin
 ### Intelligent Road Safety Intelligence for Rural Roads & Highways
 
-**RoadGuard AI** is the safety-intelligence platform developed in the **SafeWay Twin** repository. It brings road-network data, geometric risk, vehicle-speed observations, visibility conditions, visual hazard evidence, and practical infrastructure interventions into one modular decision-support system.
+SafeWay Twin is an AI-powered road safety intelligence platform developed under the SafeWay Twin – Team Vision Zero repository. It integrates road-network data, geometric risk analysis, vehicle-speed observations, visibility conditions, visual hazard detection, and infrastructure intervention planning into a modular decision-support system.
 
-[![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Status](https://img.shields.io/badge/Project-Research%20Prototype-5865F2)](#project-status)
-
-[**Explore the repository**](https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero) · [Architecture](docs/architecture.md) · [Data pipeline](docs/data_pipeline.md) · [API contract](docs/api_contract.md)
-
-</div>
+**Technology:** Python · FastAPI · React · Computer Vision · Machine Learning · Geospatial Analytics
 
 ---
 
-## 📌 Overview
+## 📌 1. Theme and Problem Statement
 
-Road safety decisions are often made using disconnected information: road inventories, design geometry, posted speed limits, accident statistics, surface-condition reports, and observations from the field. RoadGuard AI is designed to bring these signals together at the **road-segment level**.
+Road accidents remain a significant challenge, particularly across rural roads and highways where infrastructure limitations, poor visibility, unsafe road geometry, and delayed hazard identification contribute to road safety risks.
 
-The platform's central concept is the **Road Safety Passport**: an updatable digital profile for each road segment. It combines the segment's geometry and surrounding exposure with surface information, risk indicators, supporting evidence, and potential engineering treatments. Additional intelligence modules evaluate speed compatibility, visibility, and camera-detected hazards.
+Traditional road safety assessment approaches often rely on disconnected information sources, including:
 
-> **Project focus:** rural roads and highways, with the current processed road-network baseline covering Tamil Nadu, India.
+- Road inventories and geometric design information.
+- Posted speed limits and vehicle-speed observations.
+- Accident statistics and historical safety records.
+- Road surface conditions and infrastructure reports.
+- Visibility conditions during different weather and lighting situations.
+- Field observations and infrastructure maintenance records.
 
-## ✨ Core Capabilities
+These disconnected sources make it difficult to identify high-risk road segments, understand the contributing factors, and prioritize corrective infrastructure interventions.
 
-| Capability | What it does | Key signals / outputs |
+### The Problem
+
+There is a need for an integrated, data-driven road safety intelligence system that can evaluate road conditions, identify potential hazards, assess speed and geometric incompatibilities, and recommend practical infrastructure improvements.
+
+### Our Approach
+
+SafeWay Twin addresses this challenge through a unified road-segment-level intelligence platform that combines geospatial analysis, computer vision, machine learning, and engineering-based risk assessment.
+
+**Project Focus:** Rural roads and highways, with the current processed road-network baseline covering Tamil Nadu, India.
+
+---
+
+## 🎯 2. Solution Overview
+
+SafeWay Twin is designed as a modular road safety intelligence platform that transforms disconnected road information into actionable safety insights.
+
+Its central concept is the **Road Safety Passport** — an updatable digital profile for every road segment.
+
+Each passport combines road geometry, surrounding exposure, surface information, risk indicators, supporting evidence, and potential engineering interventions.
+
+### Core Capabilities
+
+| Module | Description | Key Outputs |
 |---|---|---|
-| **Road Safety Passport** | Builds an updatable safety profile for each road segment. | Road geometry, surface condition, nearby habitation and facilities, school/VRU exposure, risk tier, evidence confidence, and recommended interventions. |
-| **Speed–Geometry Intelligence** | Compares observed vehicle speed with a curve-derived engineering advisory speed instead of relying only on posted limits. | Minimum curve radius, design/advisory speed, observed speed, speed gap, and incompatibility indicators. |
-| **Day–Night & Weather Visibility Assessment** | Extracts image-based indicators associated with poor visibility and changing road conditions. | OpenCV luminance, contrast, edge, colour, and dark-channel features; weather-condition classification inputs. |
-| **Camera-Based Hazard Detection** | Uses lightweight vision models to identify road hazards and road users in image/video inputs. | Pothole and road-user detections, with visual evidence for downstream risk assessment. |
-| **Budget-Aware Intervention Planning** | Helps prioritize practical engineering treatments under limited budgets. | Candidate treatments such as chevron signs, solar road studs, school-zone rumble strips, lighting, and surface upgrades. |
-| **Closed-Loop Safety Verification** | Supports follow-up assessment after a corrective action is completed. | Before/after field evidence and updated segment-level safety information. |
+| Road Safety Passport | Creates an updatable safety profile for individual road segments. | Risk tiers, road geometry, surface condition, exposure indicators and recommended interventions. |
+| Speed–Geometry Intelligence | Evaluates vehicle-speed compatibility with road curvature. | Minimum curve radius, advisory speed, observed speed and speed-gap indicators. |
+| Day–Night & Weather Visibility Assessment | Analyzes visual conditions associated with reduced road visibility. | Luminance, contrast, edge, colour and dark-channel features. |
+| Camera-Based Hazard Detection | Identifies road hazards and road users from visual inputs. | Pothole and road-user detections with visual evidence. |
+| Budget-Aware Intervention Planning | Helps prioritize engineering improvements under limited budgets. | Candidate treatments and intervention priorities. |
+| Closed-Loop Safety Verification | Supports follow-up assessment after corrective interventions. | Before-and-after field evidence and updated road safety information. |
 
-### Speed–Geometry Principle
+### Target Users
 
-For a horizontal curve, the engineering advisory-speed relationship used as a basis for the module is:
+- Road safety authorities and government departments.
+- Highway and rural road maintenance agencies.
+- Infrastructure planners and civil engineering teams.
+- Road safety researchers and analysts.
+- Organizations involved in road infrastructure development.
 
-\[
-V = \sqrt{127\,R_{\min}(e+f)}
-\]
+### Expected Impact
+
+- Earlier identification of potentially hazardous road segments.
+- Better understanding of road geometry and speed incompatibilities.
+- Improved visibility and hazard assessment.
+- Evidence-based infrastructure intervention planning.
+- More systematic monitoring of road safety improvements.
+
+---
+
+## ⚙️ 3. How It Works – System Architecture
+
+SafeWay Twin follows a modular architecture that connects road-network data, preprocessing pipelines, intelligence modules, backend services, and the frontend interface.
+
+### System Workflow
+
+1. **Data Collection:** Road-network information, geospatial attributes, visual datasets, weather-related images, and supporting safety information are gathered.
+2. **Data Preprocessing:** Raw inputs are audited, cleaned, transformed, and prepared for downstream analysis.
+3. **Geospatial Analysis:** Road segments are evaluated using geometric attributes, surrounding facilities, and exposure indicators.
+4. **Intelligence Processing:** Speed–geometry compatibility, visibility analysis, and camera-based hazard detection generate supporting safety indicators.
+5. **Risk Assessment:** Available evidence is combined to build road-segment-level safety information.
+6. **Intervention Planning:** Candidate engineering treatments are considered for prioritization under budget constraints.
+7. **Visualization and API Delivery:** The backend exposes application functionality, while the frontend provides an interface for accessing and interpreting road safety information.
+8. **Safety Verification:** Follow-up evidence can be used to update the road segment's safety profile after corrective interventions.
+
+### Architecture Components
+
+| Component | Technology | Responsibility |
+|---|---|---|
+| Data Processing | Python, Pandas, NumPy | Dataset auditing and preprocessing |
+| Geospatial Engine | GeoPandas, Shapely, PyProj | Road geometry and spatial operations |
+| Computer Vision | OpenCV, YOLO nano | Visual hazard and visibility analysis |
+| Risk Engine | Python, Scikit-learn | Risk indicators and evidence fusion |
+| Speed Intelligence | Python | Speed–geometry compatibility |
+| Backend | FastAPI, Pydantic | REST API and application services |
+| Frontend | React, Vite, Leaflet | User interface and geospatial visualization |
+| Testing | Pytest | Data integrity and software testing |
+
+### Speed–Geometry Intelligence
+
+For a horizontal curve, the engineering advisory-speed relationship used as the basis of the module is:
+
+**V = √(127 × Rmin × (e + f))**
 
 Where:
 
-- `V` is the advisory speed in km/h.
-- `R_min` is the minimum curve radius in metres.
-- `e` is the superelevation rate.
-- `f` is the side-friction factor.
+- **V:** Advisory speed in km/h.
+- **Rmin:** Minimum curve radius in metres.
+- **e:** Superelevation rate.
+- **f:** Side-friction factor.
 
-The result is an **engineering advisory indicator**, not a substitute for a road-authority-approved design or field assessment. The coefficients and applicable standards must be validated for the road context before operational use.
+The resulting speed is an engineering advisory indicator, not a substitute for an approved road design or field assessment. Coefficients and applicable standards must be validated for the relevant road context.
 
-## 🧭 System Workflow
-
-The diagram below illustrates the intended end-to-end architecture. Individual modules may be at different implementation stages; see [Project Status](#project-status).
-
-```mermaid
-flowchart TD
-    A[Road network, facilities and surface datasets] --> B[Data audit and preprocessing]
-    C[Road images and video] --> B
-    D[Weather and accident-statistics sources] --> B
-    B --> E[Leak-free processed datasets]
-    E --> F[Road Safety Passport]
-    E --> G[Speed–Geometry Intelligence]
-    E --> H[Visibility and Hazard Assessment]
-    F --> I[Risk Assessment and Evidence Fusion]
-    G --> I
-    H --> I
-    I --> J[Budget-Aware Intervention Planning]
-    J --> K[Field Action and Follow-up Evidence]
-    K --> I
-    I --> L[API and Decision-Support Interface]
-```
-
-## 🗂️ Repository Structure
-
-The repository is organized as a modular monorepo. The main directories and documented responsibilities are shown below.
+### Repository Structure
 
 ```text
 SafeWay-Twin---Team---Vision-Zero/
-├── AGENTS.md                         # Project rules and AI-agent instructions
-├── README.md                         # Project overview and quickstart
-├── .env.example                      # Example local environment configuration
-├── .gitignore                        # Excludes secrets, caches and large local data
-├── requirements.txt                  # Pinned Python dependencies
-├── yolov8n.pt                        # YOLO nano model weights
 │
-├── backend/                          # FastAPI service layer
-├── frontend/                         # React + Vite + Leaflet interface
+├── AGENTS.md
+├── README.md
+├── .env.example
+├── .gitignore
+├── requirements.txt
+├── yolov8n.pt
+│
+├── backend/
+├── frontend/
 │
 ├── data/
-│   └── dataset_manifest.template.yaml # Dataset paths, expected counts and split policy
-│   # data/raw/ and data/processed/ are local and git-ignored
+│   └── dataset_manifest.template.yaml
 │
 ├── docs/
-│   ├── architecture.md               # System architecture and module boundaries
-│   ├── api_contract.md               # REST API contract
-│   ├── data_pipeline.md              # Data audit, features and split methodology
-│   └── developer_setup.md            # Python environment setup
+│   ├── architecture.md
+│   ├── api_contract.md
+│   ├── data_pipeline.md
+│   └── developer_setup.md
 │
-├── models/                           # Model-related assets
-├── reports/                          # Reports and evaluation artefacts
-├── runs/pothole/                     # Pothole experiment outputs
+├── models/
+├── reports/
+├── runs/
+│   └── pothole/
 │
 ├── src/
-│   ├── preprocessing/                # Dataset auditing and preprocessing pipeline
-│   ├── geospatial/                   # Road geometry and geospatial operations
-│   ├── risk_engine/                  # Segment risk and evidence fusion
-│   ├── vision/                       # Visibility and visual hazard analysis
-│   ├── speed/                        # Speed–geometry compatibility
-│   └── interventions/                # Intervention planning and verification
+│   ├── preprocessing/
+│   ├── geospatial/
+│   ├── risk_engine/
+│   ├── vision/
+│   ├── speed/
+│   └── interventions/
 │
 └── tests/
-    └── test_preprocessed_splits.py   # Processed-dataset split-integrity tests
+    └── test_preprocessed_splits.py
 ```
 
-> **Data availability:** raw and processed datasets are excluded from Git because of their size and data-management requirements. Cloning the repository does not automatically download `data/processed/`. Prepare or obtain the local data outputs described in the dataset manifest before running data-dependent tests.
+Raw and processed datasets are excluded from Git because of their size and data-management requirements.
 
-## 📊 Preprocessed Dataset Baseline
+---
 
-The following figures describe the processed baseline documented for the project. Split counts use an approximate **70% / 15% / 15%** train/validation/test allocation, with grouping or deduplication applied to reduce data leakage.
+## 🚀 4. Setup and Run
 
-| Dataset | Processed output | Baseline size | Split / integrity check |
-|---|---|---:|---|
-| **Tamil Nadu Road Safety Passport** | `data/processed/road_safety_passport/` | **71,049** road segments across **38** districts | District-grouped: `50,786 / 9,709 / 10,554`; **0 district overlap** between splits. |
-| **BharatPotHole** | `data/processed/bharatpothole_yolo/` | **6,988** unique images; **11,539** bounding boxes across **162** video sessions | Video-session grouped: `4,735 / 1,068 / 1,185`; **0 session overlap** and **0 MD5 overlap**. |
-| **IndiaScene365 Weather** | `data/processed/indiascene365_weather/` | **736** unique images; **25** engineered visibility features | MD5-deduplicated stratified split: `515 / 110 / 111`; **0 MD5 overlap**. |
-| **MoRTH 2024 Priors** | `data/processed/morth/` | **6** cleaned tables and `morth_risk_priors.json` | Includes calibration figures documented as **70.28% overspeeding fatality share** and **69.1% VRU share**. |
+### Prerequisites
 
-**Important:** These are dataset-preparation and split-integrity figures, not claims that the complete end-to-end platform has been field-validated. The MoRTH percentages are dataset-derived calibration priors and should not be interpreted on their own as causal estimates.
+- Python 3.14.x (documented development baseline: Python 3.14.3).
+- Node.js and npm.
+- Git.
+- Windows PowerShell, Linux, or macOS terminal.
+- Required local datasets for data-dependent operations.
 
-### Data Quality & Leakage Controls
-
-- **Road segments:** duplicate road identifiers are handled during preprocessing; the final passport baseline contains 71,049 unique segment records.
-- **Geographic separation:** passport splits are grouped by district to prevent districts from appearing across multiple splits.
-- **Video separation:** pothole images are split by video session, with duplicate-image checks applied using MD5 hashes.
-- **Image deduplication:** IndiaScene365 images are MD5-deduplicated before stratified splitting.
-- **Reproducibility:** expected paths, counts, coordinate reference systems, and split policies are recorded in `data/dataset_manifest.template.yaml`.
-
-For the full audit trail and feature definitions, see [Data Pipeline & Split Methodology](docs/data_pipeline.md).
-
-## 🧰 Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| **Data processing & geospatial** | Python, Pandas, NumPy, GeoPandas, Shapely, PyArrow, PyProj |
-| **Computer vision & ML** | OpenCV, Scikit-learn, YOLO nano, Pillow |
-| **Backend** | FastAPI, Pydantic, Uvicorn |
-| **Frontend** | React, Vite, Leaflet |
-| **Testing** | Pytest |
-| **Spatial conventions** | `EPSG:4326` for geographic coordinates; `EPSG:32644` for metric calculations in the Tamil Nadu workflow |
-
-The pinned Python dependencies are maintained in [`requirements.txt`](requirements.txt). The architecture document describes the intended module boundaries and integrations.
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
-
-- **Python 3.14.x** (the documented development baseline is Python 3.14.3)
-- **Git**
-- Windows PowerShell, Linux, or macOS terminal
-
-### 2. Clone the repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero.git
+
 cd SafeWay-Twin---Team---Vision-Zero
 ```
 
-### 3. Create a virtual environment
+### Step 2: Create a Python Virtual Environment
 
 **Windows (PowerShell)**
 
 ```powershell
 py -3.14 -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
+
 python -m pip install --upgrade pip
 ```
 
@@ -183,94 +193,281 @@ python -m pip install --upgrade pip
 
 ```bash
 python3.14 -m venv .venv
+
 source .venv/bin/activate
+
 python -m pip install --upgrade pip
 ```
 
-### 4. Install dependencies
+### Step 3: Install Backend Dependencies
+
+From the repository root:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-The project pins dependency versions in `requirements.txt`. Use the environment described in [`docs/developer_setup.md`](docs/developer_setup.md) rather than installing additional packages arbitrarily.
+### Step 4: Configure Environment Variables and Datasets
 
-### 5. Configure local files and datasets
+Use `.env.example` as the reference for local environment configuration.
 
-- Use [`.env.example`](.env.example) as the reference for local environment configuration. Keep secrets in `.env`; **never commit credentials**.
-- Review [`data/dataset_manifest.template.yaml`](data/dataset_manifest.template.yaml) for expected raw inputs, processed outputs, counts, and split policies.
-- Make the required raw and processed datasets available locally. The `data/raw/` and `data/processed/` directories are git-ignored and are not included in a normal clone.
+- Create the local `.env` file if required.
+- Keep credentials and API keys out of Git.
+- Review `data/dataset_manifest.template.yaml`.
+- Prepare the required raw and processed datasets locally.
+- Verify expected paths, dataset counts, and split policies.
 
-### 6. Run the preprocessing split-integrity tests
+The `data/raw/` and `data/processed/` directories are Git-ignored and are not automatically downloaded when cloning the repository.
 
-From the repository root, with the virtual environment activated:
+### Step 5: Start the Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Start the FastAPI application using its actual application entry point:
+
+```bash
+python -m uvicorn <module>:<app> --reload
+```
+
+Replace `<module>:<app>` with the actual FastAPI application module and instance defined in the backend source code.
+
+### Step 6: Start the Frontend
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install frontend dependencies:
+
+```bash
+npm install
+```
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+The frontend development URL and backend API URL should be taken from the actual application configuration.
+
+### Step 7: Run Data Integrity Tests
+
+From the repository root:
 
 ```bash
 python -m pytest tests/test_preprocessed_splits.py -v
 ```
 
-On Windows, you can also run the documented environment directly:
+Windows alternative:
 
 ```powershell
 .venv\Scripts\python.exe -m pytest tests/test_preprocessed_splits.py -v
 ```
 
-The test suite checks the processed dataset split assumptions. The local processed outputs must be present and consistent with the manifest for data-dependent checks to run successfully.
+The test suite checks processed-dataset split assumptions. Data-dependent checks require the corresponding local processed outputs to be available and consistent with the dataset manifest.
 
-## 🧩 Project Status
+---
 
-RoadGuard AI is being developed as a modular research prototype. The repository documentation distinguishes the completed data-preparation baseline from the downstream application modules.
+## 📂 5. Data and Components
 
-| Area | Documented status |
+SafeWay Twin uses multiple datasets and technology components to support its road safety intelligence modules.
+
+### Dataset Overview
+
+| Dataset | Purpose | Processed Baseline |
+|---|---|---|
+| Tamil Nadu Road Safety Passport | Road-segment-level safety profiles and geospatial analysis. | 71,049 road segments across 38 districts. |
+| BharatPotHole | Pothole detection and visual hazard analysis. | 6,988 unique images and 11,539 bounding boxes across 162 video sessions. |
+| IndiaScene365 Weather | Weather and visibility-related visual analysis. | 736 unique images and 25 engineered visibility features. |
+| MoRTH 2024 Priors | Supporting road safety statistics and calibration priors. | 6 cleaned tables and `morth_risk_priors.json`. |
+
+### Dataset Split and Integrity Information
+
+| Dataset | Train | Validation | Test | Integrity Check |
+|---|---:|---:|---:|---|
+| Tamil Nadu Road Safety Passport | 50,786 | 9,709 | 10,554 | Zero district overlap |
+| BharatPotHole | 4,735 | 1,068 | 1,185 | Zero session and MD5 overlap |
+| IndiaScene365 Weather | 515 | 110 | 111 | Zero MD5 overlap |
+
+The dataset allocation follows an approximate 70% / 15% / 15% train, validation, and test distribution.
+
+### Data Quality Controls
+
+- Duplicate road identifiers are handled during preprocessing.
+- The final road passport baseline contains 71,049 unique segment records.
+- District-grouped splitting prevents geographic district overlap.
+- Pothole images are grouped by video session.
+- MD5 checks are applied to identify duplicate images.
+- Expected dataset paths, counts, coordinate reference systems, and split policies are documented in the dataset manifest.
+
+### Technology Stack
+
+| Layer | Technologies |
 |---|---|
-| **Dataset auditing and preprocessing** | Completed baseline, with split-integrity verification documented. |
-| **Road Safety Passport data** | Processed segment-level dataset and feature schema documented. |
-| **Geospatial, speed, vision, risk and intervention engines** | Module responsibilities and interfaces are defined; implementation maturity can vary by module. |
-| **FastAPI backend and React interface** | Service and interface architecture documented; do not assume every proposed workflow is production-deployed. |
-| **Field validation and closed-loop verification** | Intended capability; requires real-world evidence and validation before operational claims. |
+| Programming | Python |
+| Data Processing | Pandas, NumPy, PyArrow |
+| Geospatial | GeoPandas, Shapely, PyProj |
+| Computer Vision | OpenCV, Pillow |
+| Machine Learning | Scikit-learn, YOLO nano |
+| Backend | FastAPI, Pydantic, Uvicorn |
+| Frontend | React, Vite, Leaflet |
+| Testing | Pytest |
+| Geographic Coordinates | EPSG:4326 |
+| Metric Calculations | EPSG:32644 |
 
-For the authoritative module-by-module view, consult [`docs/architecture.md`](docs/architecture.md) and [`docs/api_contract.md`](docs/api_contract.md).
+---
 
-## 📚 Documentation
+## 📊 6. Results, Testing and Limitations
+
+### Dataset Preparation Results
+
+The current documented preprocessing baseline includes:
+
+| Evaluation | Documented Result |
+|---|---|
+| Road segment records | 71,049 |
+| Road network coverage | 38 Tamil Nadu districts |
+| Unique pothole images | 6,988 |
+| Pothole bounding boxes | 11,539 |
+| Weather images | 736 |
+| Engineered visibility features | 25 |
+| Road passport district overlap | 0 |
+| Pothole session overlap | 0 |
+| Image MD5 overlap | 0 |
+
+### Testing and Validation
+
+The project includes dataset preparation and split-integrity checks to support reproducibility and reduce data leakage.
+
+Documented validation procedures include:
+
+1. Duplicate road identifier handling.
+2. District-based separation of road passport records.
+3. Video-session-based separation of pothole images.
+4. MD5-based duplicate-image verification.
+5. Dataset manifest consistency checks.
+6. Preprocessed dataset split-integrity testing.
+
+### Model Evaluation
+
+Model-level evaluation metrics should be reported only after running the corresponding evaluation pipelines.
+
+| Module | Metrics to Report | Current Reporting Status |
+|---|---|---|
+| Pothole Detection | Precision, Recall, mAP50, mAP50-95 | Add measured results |
+| Visibility Assessment | Accuracy, Precision, Recall, F1-score | Add measured results |
+| Road Risk Assessment | Validation results and risk-category performance | Add measured results |
+| Speed–Geometry Intelligence | Speed-gap and incompatibility evaluation | Add measured results |
+| Backend | API test results and response time | Add measured results |
+
+### Known Limitations
+
+- Dataset preparation results do not establish complete end-to-end field validation.
+- Road risk indicators require appropriate calibration and validation.
+- Weather and visibility predictions depend on the quality and coverage of visual inputs.
+- Camera-based hazard detection may be affected by lighting, image quality, and environmental conditions.
+- Engineering interventions require field verification and road-authority approval.
+- The MoRTH percentages are dataset-derived calibration priors and should not independently be interpreted as causal estimates.
+
+**Important:** SafeWay Twin is a modular research prototype. Model predictions and risk scores are decision-support evidence and require human review before being used for real infrastructure decisions.
+
+---
+
+## 🎥 7. Demo and Pitch Links
+
+Explore the project through its demonstration and presentation materials.
+
+| Resource | Link |
+|---|---|
+| GitHub Repository | [SafeWay Twin – Source Code](https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero) |
+| Project Demonstration | [Add Demo Video Link](YOUR_DEMO_VIDEO_LINK) |
+| Pitch Presentation | [Add Pitch Deck Link](YOUR_PITCH_DECK_LINK) |
+| Architecture Documentation | [Architecture Overview](docs/architecture.md) |
+| API Documentation | [REST API Contract](docs/api_contract.md) |
+| Data Pipeline | [Data Pipeline Documentation](docs/data_pipeline.md) |
+
+*Replace the demo and pitch placeholders with the actual publicly accessible links before submission.*
+
+---
+
+## 👥 8. Team
+
+**Team Name:** Team Vision Zero
+
+We are a team working towards improving road safety through data-driven intelligence, geospatial analytics, computer vision, and engineering-based interventions.
+
+### Team Members and Contributions
+
+| Team Member | Role 
+|---|---|---|
+| Sriram S | Data pipeline and ML models
+<img width="367" height="106" alt="image" src="https://github.com/user-attachments/assets/6a2121c5-d41a-4f8f-a959-84dddedbc9fc" />
+| Sriram Sivakumar | Backend and ML models
+<img width="318" height="106" alt="image" src="https://github.com/user-attachments/assets/305e8945-6204-4730-8d42-90b9762e4444" />
+| Madhavan G  | Frontend, integration and access control
+<img width="498" height="106" alt="image" src="https://github.com/user-attachments/assets/ec00efc0-f156-4fdc-ae46-785ef009e287" />
+
+
+*Update the table with the actual team members, roles, and individual contributions.*
+
+---
+
+## 📚 Additional Documentation
+
+For further technical details, refer to the following repository documents:
 
 | Document | Description |
 |---|---|
-| [Architecture Overview](docs/architecture.md) | System architecture, data flow, module responsibilities, and design principles. |
-| [Data Pipeline & Split Methodology](docs/data_pipeline.md) | Source-data audits, cleaning decisions, feature engineering, and leakage controls. |
-| [REST API Contract](docs/api_contract.md) | API routes, request/response structures, coordinate conventions, and error format. |
-| [Developer Environment Setup](docs/developer_setup.md) | Supported Python environment and dependency setup. |
-| [Dataset Manifest Template](data/dataset_manifest.template.yaml) | Dataset inputs, expected outputs, split policies, and verification metadata. |
-| [Agent Instructions](AGENTS.md) | Repository-specific rules for contributors and AI coding agents. |
+| Architecture Overview | System architecture, data flow, module responsibilities, and design principles. |
+| Data Pipeline & Split Methodology | Source-data audits, preprocessing, feature engineering, and leakage controls. |
+| REST API Contract | API routes, request/response structures, coordinate conventions, and error formats. |
+| Developer Environment Setup | Python environment and dependency configuration. |
+| Dataset Manifest Template | Dataset inputs, expected outputs, split policies, and verification metadata. |
+| Agent Instructions | Repository-specific development and AI-agent guidelines. |
 
-## 🔐 Data, Reproducibility & Safety Notes
+---
+
+## 🔐 Data, Reproducibility and Safety
 
 - Do not commit `.env` files, credentials, private datasets, or large generated artifacts.
-- Do not modify the verified preprocessing outputs or pipeline without checking the project data-pipeline and architecture rules first.
-- Treat missing or unknown road attributes as **unknown**, not automatically safe.
-- Keep road-segment identifiers stable when joining, filtering, or serving passport records.
-- Treat model predictions and risk scores as decision-support evidence. They require appropriate validation and human review before being used for real infrastructure decisions.
-- Re-run data-quality and split-integrity checks whenever the underlying dataset or preprocessing pipeline changes.
+- Do not modify verified preprocessing outputs or pipelines without reviewing the project documentation.
+- Treat missing or unknown road attributes as unknown, not automatically safe.
+- Maintain stable road-segment identifiers during joins, filtering, and API operations.
+- Treat model predictions and risk scores as decision-support evidence.
+- Require appropriate validation and human review before operational infrastructure decisions.
+- Re-run data-quality and split-integrity checks whenever datasets or preprocessing pipelines change.
 
 ## 🤝 Contributions
 
-Contributions should preserve the repository's modular architecture and documented data contracts. Before changing a module:
+Contributions are welcome and should preserve the repository's modular architecture and documented data contracts.
 
-1. Read [`AGENTS.md`](AGENTS.md) and the relevant document under `docs/`.
-2. Check the existing schema and actual files before assuming that a column, model, or dataset exists.
-3. Keep raw data, processed datasets, secrets, and generated binaries out of Git unless the project explicitly approves a tracked artifact.
-4. Add or update tests for changes that affect data integrity, API contracts, or module behaviour.
+Before making changes:
+
+1. Read `AGENTS.md` and the relevant documentation under `docs/`.
+2. Verify existing schemas and actual files before assuming a dataset, model, or column exists.
+3. Keep raw data, processed datasets, credentials, and generated binaries out of Git unless explicitly approved.
+4. Add or update tests for modifications affecting data integrity, API contracts, or module behaviour.
 
 ## 📄 License
 
-No license information is declared in this README. Add a repository-level `LICENSE` file before describing the project as open source or specifying reuse permissions.
+No license information is currently declared in this repository.
+
+A repository-level `LICENSE` file should be added before describing the project as open source or specifying reuse permissions.
 
 ---
 
 <div align="center">
 
-**RoadGuard AI · SafeWay Twin**  
-*Building safer roads through data, geometry, vision, and evidence-led interventions.*
+### 🛣️ SafeWay Twin
+**Building Safer Roads Through Data, Geometry, Vision, and Evidence-Led Interventions.**
 
-[Back to repository](https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero)
+**SafeWay Twin · Team Vision Zero**
 
 </div>
