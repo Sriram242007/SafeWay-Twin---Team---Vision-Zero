@@ -26,10 +26,10 @@ export function photoProblem(file) {
 
 /** Detection groups from src/vision/nighttime_hazard_detector.py. Every box also carries a text label. */
 export const HAZARD_GROUP = {
-  road_user: { label: 'Road user', color: '#7fb0f5' },
-  animal_obstacle: { label: 'Animal or obstacle', color: '#ffcf5c' },
-  traffic_control: { label: 'Signal or sign', color: '#c9a7ff' },
-  surface_defect: { label: 'Road surface', color: '#f07c2a' },
+  road_user: { label: 'Road user', color: '#d4ff3a' },
+  animal_obstacle: { label: 'Animal or obstacle', color: '#e0b43a' },
+  traffic_control: { label: 'Signal or sign', color: '#4aa3df' },
+  surface_defect: { label: 'Road surface', color: '#e5701c' },
 }
 export const hazardGroup = (h) =>
   HAZARD_GROUP[h?.hazard_group] || (h?.label === 'pothole' ? HAZARD_GROUP.surface_defect : HAZARD_GROUP.road_user)
@@ -307,7 +307,7 @@ export function tidyDetail(text) {
 /* ------------------------------------------------------------------ conditions form */
 
 export const EMPTY_CONDITIONS = { speed: '', weather: '', lighting: '', chainage: '', direction: 'forward', budget: '' }
-const ENTERED = 'Entered by an official in RoadGuard AI'
+const ENTERED = 'Entered by an official in SafeWay Twin'
 
 /** Form values -> API fields. Weather and lighting only count with a source, so one goes with each. */
 export function conditionFields(form) {

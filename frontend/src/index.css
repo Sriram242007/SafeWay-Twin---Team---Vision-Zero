@@ -1,48 +1,45 @@
 @import "tailwindcss";
 
 /*
-  RoadGuard AI design system: deep navy surfaces, safety green for actions, amber and red for warnings.
-  Risk colours are checked for colour-blind separation (all pairs, on the panel surface) and always come
-  with a shape and a text label, never colour alone. Status text uses --color-danger, which is readable on navy.
+  SafeWay Twin — "Night Highway" design system.
+  Asphalt surfaces, road-paint ink, a hi-vis safety-vest accent and Indian road-sign cues.
+  Risk colours are validated for colour-blind separation (dataviz validator, all pairs, dark surface)
+  and are always paired with a shape glyph and a text label, never colour alone.
 */
 @theme {
-  --font-display: "Overpass Variable", system-ui, sans-serif;
+  --font-display: "Big Shoulders Display Variable", "Arial Narrow", sans-serif;
   --font-sans: "Overpass Variable", system-ui, sans-serif;
   --font-mono: "Overpass Mono Variable", ui-monospace, monospace;
 
-  --text-4xl: 2rem;
-  --text-5xl: 2.4rem;
-  --text-6xl: 2.75rem;
+  --color-night: #08090b;
+  --color-asphalt: #0e1014;
+  --color-deck: #14171c;
+  --color-deck-2: #1a1e24;
+  --color-seam: #262b33;
+  --color-seam-2: #353b45;
 
-  --color-night: #0a1322;
-  --color-asphalt: #0c1728;
-  --color-deck: #122035;
-  --color-deck-2: #182a44;
-  --color-seam: #22344f;
-  --color-seam-2: #33496b;
+  --color-paint: #eef0ea;
+  --color-paint-2: #a6aba3;
+  --color-paint-3: #767c73;
 
-  --color-paint: #f1f5fa;
-  --color-paint-2: #b3c0d3;
-  --color-paint-3: #8a9ab3;
-
-  --color-hivis: #3ddc97;
-  --color-hivis-ink: #05231a;
-  --color-data: #7fb0f5;
-  --color-danger: #ff8b96;
+  --color-hivis: #d4ff3a;
+  --color-hivis-ink: #10140a;
   --color-sign: #0b6b44;
   --color-sign-2: #0f8555;
 
-  --color-risk-low: #2fb48c;
-  --color-risk-medium: #ffcf5c;
-  --color-risk-high: #f07c2a;
-  --color-risk-critical: #cf1f3f;
+  --color-risk-low: #4aa3df;
+  --color-risk-medium: #e0b43a;
+  --color-risk-high: #e5701c;
+  --color-risk-critical: #d8287a;
 
-  --animate-rise: rise 0.35s ease-out both;
+  --color-danger: #d8287a;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) both;
   --animate-blink: blink 1.6s ease-in-out infinite;
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes blink {
@@ -62,8 +59,8 @@
   100% { transform: scale(2.4); opacity: 0; }
 }
 @keyframes alert-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--alert, #cf1f3f) 55%, transparent); }
-  50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--alert, #cf1f3f) 0%, transparent); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--alert, #d8287a) 55%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--alert, #d8287a) 0%, transparent); }
 }
 
 @layer base {
@@ -83,9 +80,15 @@
 }
 
 @layer components {
-  /* Small label above or beside a value */
-  .eyebrow { @apply text-xs font-medium text-paint-2; }
-  .display { @apply font-display; letter-spacing: -0.015em; }
+  /* Small spaced uppercase label, like a gantry sign caption */
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase text-paint-2;
+    letter-spacing: 0.16em;
+  }
+  .display {
+    @apply font-display uppercase;
+    letter-spacing: 0.02em;
+  }
 
   /* Placeholder shapes while data loads */
   .skeleton {
@@ -93,7 +96,21 @@
     animation: blink 1.8s ease-in-out infinite;
   }
 
-  .panel { @apply relative rounded-[14px] border border-seam bg-deck; }
+  /* Panel with surveyor corner ticks */
+  .panel {
+    @apply relative rounded-[14px] border border-seam bg-deck;
+  }
+  .panel::before,
+  .panel::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--color-seam-2);
+    pointer-events: none;
+  }
+  .panel::before { top: 7px; left: 7px; border-top: 1px solid; border-left: 1px solid; }
+  .panel::after { bottom: 7px; right: 7px; border-bottom: 1px solid; border-right: 1px solid; }
 
   /* Road-paint dashed lane line */
   .lane-line {
@@ -101,12 +118,16 @@
     background: repeating-linear-gradient(90deg, var(--color-paint) 0 22px, transparent 22px 36px);
     opacity: 0.18;
   }
+  .lane-line-v {
+    width: 2px;
+    background: repeating-linear-gradient(180deg, var(--color-seam-2) 0 8px, transparent 8px 14px);
+  }
 
-  /* Buttons are at least 44 px tall on touch screens */
+  /* Hi-vis primary button */
   .btn-primary,
   .btn-ghost,
   .btn-quiet {
-    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-semibold transition pointer-coarse:min-h-11;
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-semibold transition;
     @apply disabled:opacity-40;
   }
   .btn-primary { @apply bg-hivis text-hivis-ink hover:brightness-110 active:translate-y-px; }
@@ -137,8 +158,21 @@
   .reveal { animation: var(--animate-rise); animation-delay: var(--d, 0ms); }
 }
 
+/* Atmosphere: faint contour grain behind everything */
 .atmosphere {
-  background: radial-gradient(1100px 520px at 85% -10%, rgb(61 220 151 / 0.05), transparent 60%), var(--color-asphalt);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(212 255 58 / 0.045), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(74 163 223 / 0.05), transparent 60%),
+    var(--color-asphalt);
+}
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  z-index: 60;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Leaflet, re-skinned for the night palette */
@@ -151,7 +185,7 @@
   filter: invert(1) hue-rotate(180deg) brightness(0.78) contrast(0.92) saturate(0.25);
 }
 .leaflet-control-attribution {
-  background: rgb(10 19 34 / 0.8) !important;
+  background: rgb(8 9 11 / 0.75) !important;
   color: var(--color-paint-3) !important;
   font-size: 10px;
 }

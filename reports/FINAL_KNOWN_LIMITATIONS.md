@@ -1,8 +1,4 @@
-# SafeWay Twin (RoadGuard AI): known limitations (20 December 2026)
-
-## Not working
-
-- **Day/night classification.** The code is in `src/vision/day_night_classifier.py`, but the trained file `models/visibility/day_night_classifier.joblib` is not in the repository. The app shows "Not checked". Once the file is added, restart the backend.
+# SafeWay Twin: known limitations (20 December 2026)
 
 ## Model accuracy
 

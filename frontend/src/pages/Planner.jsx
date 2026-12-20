@@ -132,7 +132,7 @@ function BudgetForm({ districtId, onDistrict, onSubmit, busy }) {
           </label>
         </div>
         <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-[#3ddc97]" checked={schools} onChange={(e) => setSchools(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 accent-[#d4ff3a]" checked={schools} onChange={(e) => setSchools(e.target.checked)} />
           Put school zones first
         </label>
         <button type="submit" className="btn-primary w-full" disabled={!valid || busy}>
@@ -277,7 +277,7 @@ export default function Planner() {
 
   return (
     <>
-      <PageHeader title="Intervention Planner">
+      <PageHeader km="06" eyebrow="Budget-aware planning" title="Intervention Planner">
         Start from the treatments each passport recommends, then give the optimiser a budget to see what to fund first.
       </PageHeader>
 

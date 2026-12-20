@@ -46,7 +46,7 @@ export default function DrivePhoto() {
   const dark = check && (check.day_night.label === 'night' || check.low_light.screening_status === 'likely_nighttime_or_low_light')
   return (
     <>
-      <PageHeader title="Check a road photo">Use this when you are parked. The photo is checked and not stored.</PageHeader>
+      <PageHeader km="04" eyebrow="Driver safety interface" title="Check a road photo">Use this when you are parked. The photo is checked and not stored.</PageHeader>
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           {photo.url ? (

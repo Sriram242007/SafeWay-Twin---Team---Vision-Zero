@@ -52,18 +52,18 @@ export function SegmentMap({ geometry, tier, vehicle, trail, className = 'h-64',
         <FitTo bounds={bounds} />
         {latlngs.length ? (
           <>
-            <Polyline positions={latlngs} pathOptions={{ color: '#0a1322', weight: m.weight + 6, opacity: 0.9 }} />
+            <Polyline positions={latlngs} pathOptions={{ color: '#08090b', weight: m.weight + 6, opacity: 0.9 }} />
             <Polyline positions={latlngs} pathOptions={{ color: m.color, weight: m.weight + 1, opacity: 1 }} />
           </>
         ) : null}
         {trail?.length > 1 ? (
-          <Polyline positions={trail} pathOptions={{ color: '#3ddc97', weight: 3, opacity: 0.9, dashArray: '2 7', lineCap: 'round' }} />
+          <Polyline positions={trail} pathOptions={{ color: '#d4ff3a', weight: 3, opacity: 0.9, dashArray: '2 7', lineCap: 'round' }} />
         ) : null}
         {vehicle ? (
           <CircleMarker
             center={vehicle}
             radius={8}
-            pathOptions={{ color: '#0a1322', weight: 3, fillColor: '#3ddc97', fillOpacity: 1 }}
+            pathOptions={{ color: '#08090b', weight: 3, fillColor: '#d4ff3a', fillOpacity: 1 }}
           />
         ) : null}
       </MapContainer>

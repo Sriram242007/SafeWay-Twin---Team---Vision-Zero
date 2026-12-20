@@ -79,7 +79,7 @@ export function AnnotatedPhoto({ src, hazards = [], loading, loadingLabel = 'Che
       {boxLabels(hazards).map(({ hazard: h, name, inside, label }, i) => {
         const { color } = hazardGroup(h)
         return (
-          <div key={i} className="absolute rounded-[3px] border-2 shadow-[0_0_0_1px_#0a1322]" title={name} style={{ ...boxStyle(h.bbox_norm), borderColor: color }}>
+          <div key={i} className="absolute rounded-[3px] border-2 shadow-[0_0_0_1px_#08090b]" title={name} style={{ ...boxStyle(h.bbox_norm), borderColor: color }}>
             {label ? <span
               className={`absolute whitespace-nowrap rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-hivis-ink ${inside ? 'top-0' : 'bottom-full mb-0.5'} ${label.align === 'right' ? '-right-0.5' : '-left-0.5'}`}
               style={{ background: color }}

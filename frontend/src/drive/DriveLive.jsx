@@ -19,7 +19,7 @@ function SpeedPanel() {
   const sc = result?.speed_comparison
   const advisory = sc?.compared_advisory_speed_kmph
   const adjusted = sc?.weather_adjusted_advisory_speed_kmph
-  const color = result ? tierMeta(compatMeta(result.compatibility_status).tier).color : '#3ddc97'
+  const color = result ? tierMeta(compatMeta(result.compatibility_status).tier).color : '#d4ff3a'
   const max = Math.max(80, Math.ceil((Math.max(speed || 0, advisory || 0) + 20) / 20) * 20)
   return (
     <Panel bodyClass="p-4 sm:p-6">
@@ -100,7 +100,7 @@ function Source() {
             {gps.status === 'live' ? `Live, accurate to ${fmtNum(gps.accuracy, 0)} m` : gps.status === 'waiting' ? 'Waiting for a GPS fix…' : gps.error || 'Location is off.'}
           </p>
           <label className="flex items-start gap-2 text-sm text-paint-2">
-            <input type="checkbox" className="mt-1 accent-[#3ddc97]" checked={share} onChange={(e) => setShare(e.target.checked)} />
+            <input type="checkbox" className="mt-1 accent-[#d4ff3a]" checked={share} onChange={(e) => setShare(e.target.checked)} />
             <span>Share my speed with road officials, with no name and no location trail.</span>
           </label>
           <p className="text-xs text-paint-3">Your position is sent every {GPS_MIN_INTERVAL_MS / 1000} s to find the road. Roads more than 150 m away don't match.</p>

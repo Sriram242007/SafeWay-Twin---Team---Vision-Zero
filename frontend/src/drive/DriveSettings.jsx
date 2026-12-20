@@ -13,7 +13,7 @@ function Slider({ label, value, min, max, step, onChange, show }) {
   return (
     <label className="block">
       <span className="flex justify-between text-sm"><span>{label}</span><span className="num font-mono">{show}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full accent-[#3ddc97]" />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full accent-[#d4ff3a]" />
     </label>
   )
 }
@@ -23,7 +23,7 @@ export default function DriveSettings() {
   const { settings, update, supported } = voice
   return (
     <>
-      <PageHeader title="Voice settings">Saved on this device.</PageHeader>
+      <PageHeader km="04" eyebrow="Driver safety interface" title="Voice settings">Saved on this device.</PageHeader>
       <Panel className="max-w-xl" bodyClass="space-y-5 p-5">
         {!supported ? <p className="text-sm text-danger" role="alert">This browser cannot speak. Warnings still show on screen.</p> : null}
         <button type="button" className={`w-full ${settings.enabled ? 'btn-primary' : 'btn-ghost'}`} aria-pressed={settings.enabled} disabled={!supported} onClick={voice.toggle}>
@@ -33,7 +33,7 @@ export default function DriveSettings() {
           <legend className="eyebrow mb-2">Speak these</legend>
           {KINDS.map(([key, label]) => (
             <label key={key} className="flex min-h-11 items-center gap-3">
-              <input type="checkbox" className="h-5 w-5 accent-[#3ddc97]" checked={settings.kinds[key]} onChange={(e) => update({ kinds: { ...settings.kinds, [key]: e.target.checked } })} />
+              <input type="checkbox" className="h-5 w-5 accent-[#d4ff3a]" checked={settings.kinds[key]} onChange={(e) => update({ kinds: { ...settings.kinds, [key]: e.target.checked } })} />
               {label}
             </label>
           ))}

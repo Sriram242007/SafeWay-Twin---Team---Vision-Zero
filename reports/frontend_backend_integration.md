@@ -25,13 +25,13 @@
 | YOLO pothole detector | Connected (low recall) |
 | Road-user (night hazard) detector | Connected |
 | Random Forest weather classifier | Connected |
-| Day/night classifier | Wired, **model file missing** |
+| Day/night classifier | Connected |
 | OpenCV low-light assessment | Connected |
 | Intervention optimiser | Connected |
 
 ## Added in this round
 
 - Backend: photo check, speed and visibility analytics, improvement tracker, curve and report warnings in the speed response. Contract additions are in `docs/API_CONTRACT.md` and `frontend/API.md`.
-- Frontend: RoadGuard AI identity, split mobile-first driver pages, voice settings, three analytics and tracker pages, loading skeletons, a clearer offline message.
+- Frontend: split mobile-first driver pages, voice settings, three analytics and tracker pages, loading skeletons, a clearer offline message.
 
 Test results are in `reports/FINAL_E2E_TEST_REPORT.md`; gaps are in `reports/FINAL_KNOWN_LIMITATIONS.md`.

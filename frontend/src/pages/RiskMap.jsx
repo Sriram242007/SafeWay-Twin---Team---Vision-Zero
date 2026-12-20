@@ -50,7 +50,7 @@ function Segment({ road, selected, onSelect }) {
   if (coords.length >= 2) {
     return (
       <>
-        {selected ? <Polyline positions={toLatLngs(coords)} pathOptions={{ color: '#3ddc97', weight: m.weight + 8, opacity: 0.45 }} /> : null}
+        {selected ? <Polyline positions={toLatLngs(coords)} pathOptions={{ color: '#d4ff3a', weight: m.weight + 8, opacity: 0.45 }} /> : null}
         <Polyline positions={toLatLngs(coords)} pathOptions={{ color: m.color, weight: m.weight, opacity: 0.95 }} eventHandlers={handlers}>
           {tip}
         </Polyline>
@@ -62,7 +62,7 @@ function Segment({ road, selected, onSelect }) {
       <CircleMarker
         center={[road.centroid.lat, road.centroid.lon]}
         radius={2 + m.weight}
-        pathOptions={{ color: selected ? '#3ddc97' : '#0a1322', weight: 2, fillColor: m.color, fillOpacity: 0.95 }}
+        pathOptions={{ color: selected ? '#d4ff3a' : '#08090b', weight: 2, fillColor: m.color, fillOpacity: 0.95 }}
         eventHandlers={handlers}
       >
         {tip}
@@ -143,7 +143,7 @@ function FilterBar({ params, setParam, options }) {
         <label className="col-span-2 inline-flex cursor-pointer items-center gap-2 text-xs text-paint-2 sm:ml-1">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-[#3ddc97]"
+            className="h-4 w-4 accent-[#d4ff3a]"
             checked={params.get('school') === '1'}
             onChange={(e) => setParam('school', e.target.checked ? '1' : '')}
           />
@@ -275,6 +275,7 @@ export default function RiskMap() {
       <div className="pointer-events-none absolute inset-0 z-[500] flex flex-col p-3 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="pointer-events-auto reveal">
+            <p className="eyebrow">KM 02 · Interactive</p>
             <h1 className="display text-4xl font-black leading-none drop-shadow-[0_2px_12px_rgba(0,0,0,.9)] sm:text-5xl">Risk Map</h1>
           </div>
           <div className="w-full lg:w-auto lg:max-w-[640px]">

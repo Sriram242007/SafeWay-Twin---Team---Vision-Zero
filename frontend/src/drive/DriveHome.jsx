@@ -13,7 +13,7 @@ const TEXT = {
 export default function DriveHome() {
   return (
     <>
-      <PageHeader title="Drive with warnings">No sign-in needed. Set your phone in a holder before you start.</PageHeader>
+      <PageHeader km="04" eyebrow="Driver safety interface" title="Drive with warnings">No sign-in needed. Set your phone in a holder before you start.</PageHeader>
       <ul className="grid gap-4 sm:grid-cols-2">
         {DRIVER_NAV.filter((i) => TEXT[i.to]).map((item) => (
           <li key={item.to}>

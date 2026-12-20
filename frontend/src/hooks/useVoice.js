@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createAnnouncer } from '../lib/alerts.js'
 
-const KEY = 'roadguard.voice'
+const KEY = 'safeway.voice'
 export const VOICE_DEFAULTS = {
   enabled: false,
   rate: 1,

@@ -21,7 +21,7 @@ function DarkTooltip({ active, payload, valueFormat = fmtInt, total }) {
  * Single-series horizontal bars (one colour, sorted by the caller).
  * Thin 14px marks, rounded data-end, value at the tip, recessive axis.
  */
-export function HBarChart({ data, color = '#7fb0f5', valueFormat = fmtInt, total, height }) {
+export function HBarChart({ data, color = '#d4ff3a', valueFormat = fmtInt, total, height }) {
   const h = height || Math.max(140, data.length * 40 + 10)
   return (
     <div style={{ height: h }}>
@@ -33,8 +33,8 @@ export function HBarChart({ data, color = '#7fb0f5', valueFormat = fmtInt, total
             dataKey="label"
             width={170}
             tickLine={false}
-            axisLine={{ stroke: '#22344f' }}
-            tick={{ fill: '#b3c0d3', fontSize: 12, fontFamily: 'Overpass Variable' }}
+            axisLine={{ stroke: '#262b33' }}
+            tick={{ fill: '#a6aba3', fontSize: 12, fontFamily: 'Overpass Variable' }}
           />
           <Tooltip
             cursor={{ fill: 'rgba(238,240,234,0.04)' }}
@@ -45,7 +45,7 @@ export function HBarChart({ data, color = '#7fb0f5', valueFormat = fmtInt, total
               dataKey="value"
               position="right"
               formatter={valueFormat}
-              style={{ fill: '#f1f5fa', fontSize: 12, fontFamily: 'Overpass Mono Variable' }}
+              style={{ fill: '#eef0ea', fontSize: 12, fontFamily: 'Overpass Mono Variable' }}
             />
           </Bar>
         </BarChart>
@@ -81,7 +81,7 @@ export function TierRibbon({ distribution }) {
               style={{ flexGrow: share, flexBasis: 0, background: TIER_META[t].color, animation: `rise .8s ${i * 90}ms both` }}
               title={`${TIER_META[t].label}: ${fmtInt(v)} (${pct})`}
             >
-              {share > 0.08 ? <span className={`num font-mono text-[11px] font-semibold ${t === 'critical' ? 'text-white' : 'text-night'}`}>{pct}</span> : null}
+              {share > 0.08 ? <span className="num font-mono text-[11px] font-semibold text-night">{pct}</span> : null}
             </div>
           )
         })}

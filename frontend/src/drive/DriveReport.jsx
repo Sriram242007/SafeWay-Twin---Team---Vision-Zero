@@ -49,7 +49,7 @@ export default function DriveReport() {
 
   return (
     <>
-      <PageHeader title="Report a hazard">Stop safely before you type. Officials see reports as unverified until they check.</PageHeader>
+      <PageHeader km="04" eyebrow="Driver safety interface" title="Report a hazard">Stop safely before you type. Officials see reports as unverified until they check.</PageHeader>
       <Panel className="max-w-xl" bodyClass="p-5">
         <form onSubmit={submit} className="space-y-4">
           <label className="block">

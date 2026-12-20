@@ -44,7 +44,7 @@ function Detections({ hazards, threshold, setThreshold }) {
               <span className="eyebrow">Show confidence above</span>
               <span className="num font-mono text-sm">{Math.round(threshold * 100)}%</span>
             </span>
-            <input type="range" min="0" max="0.95" step="0.05" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-2 w-full accent-[#3ddc97]" />
+            <input type="range" min="0" max="0.95" step="0.05" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-2 w-full accent-[#d4ff3a]" />
           </label>
           {!shown.length ? (
             <Empty title="Nothing above this level" icon="info">Lower it to see {hazards.length} weaker detection{hazards.length === 1 ? '' : 's'}.</Empty>
@@ -219,7 +219,7 @@ export default function Inspection() {
 
   return (
     <>
-      <PageHeader title="AI Road Inspection">
+      <PageHeader km="05" eyebrow="Camera evidence" title="AI Road Inspection">
         Check a road photo for potholes, road users, weather and whether it was taken by day or night.
       </PageHeader>
 

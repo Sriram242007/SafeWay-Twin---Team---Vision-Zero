@@ -1,13 +1,30 @@
 import Icon from './Icon.jsx'
 
-/** Page furniture: headers, panels, readouts and tables. */
+/** Page furniture: kilometre-stone page markers, headers and panels. */
 
-export function PageHeader({ title, children, actions }) {
+/** Indian kilometre stone: white body with a coloured cap, showing the page number. */
+export function Milestone({ km, className = '' }) {
   return (
-    <header className="reveal flex flex-col gap-4 pb-6 md:flex-row md:items-end md:justify-between">
-      <div>
-        <h1 className="display text-4xl font-extrabold leading-tight sm:text-5xl">{title}</h1>
-        {children ? <p className="mt-2 max-w-2xl text-sm text-paint-2 sm:text-base">{children}</p> : null}
+    <div className={`relative flex h-14 w-11 shrink-0 flex-col overflow-hidden rounded-t-[22px] rounded-b-[3px] ${className}`} aria-hidden="true">
+      <div className="h-5 bg-hivis" />
+      <div className="flex flex-1 flex-col items-center justify-center bg-paint text-asphalt">
+        <span className="font-mono text-[7px] leading-none tracking-widest">KM</span>
+        <span className="font-display text-lg font-extrabold leading-none">{km}</span>
+      </div>
+    </div>
+  )
+}
+
+export function PageHeader({ km, eyebrow, title, children, actions }) {
+  return (
+    <header className="reveal flex flex-col gap-5 pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="flex items-end gap-4">
+        <Milestone km={km} />
+        <div>
+          <p className="eyebrow">{eyebrow}</p>
+          <h1 className="display mt-1 text-4xl font-extrabold leading-[0.9] sm:text-5xl lg:text-6xl">{title}</h1>
+          {children ? <p className="mt-3 max-w-2xl text-sm text-paint-2 sm:text-base">{children}</p> : null}
+        </div>
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -76,7 +93,7 @@ export function ViewToggle({ value, onChange }) {
           type="button"
           onClick={() => onChange(v)}
           aria-pressed={value === v}
-          className={`rounded-[6px] px-2.5 py-1 text-xs capitalize transition ${
+          className={`rounded-[6px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition ${
             value === v ? 'bg-seam text-paint' : 'text-paint-3 hover:text-paint'
           }`}
         >

@@ -2,19 +2,19 @@ import { humanize } from './format.js'
 
 /**
  * Risk tiers as produced by the Road Safety Passport pipeline (low / medium / high / critical).
- * Green, amber, orange and red, checked for separation on the panel colour for all pairs (CVD and normal vision).
+ * Colours passed the dataviz validator on the dark surface for all pairs (CVD and normal vision).
  * Each tier also carries a road-sign shape and a line weight, so colour is never the only cue.
  */
 export const TIERS = ['low', 'medium', 'high', 'critical']
 
 export const TIER_META = {
-  low: { label: 'Low', color: '#2fb48c', weight: 2, shape: 'circle', order: 0 },
-  medium: { label: 'Medium', color: '#ffcf5c', weight: 3, shape: 'triangle', order: 1 },
-  high: { label: 'High', color: '#f07c2a', weight: 4, shape: 'diamond', order: 2 },
-  critical: { label: 'Critical', color: '#cf1f3f', weight: 6, shape: 'octagon', order: 3 },
+  low: { label: 'Low', color: '#4aa3df', weight: 2, shape: 'circle', order: 0 },
+  medium: { label: 'Medium', color: '#e0b43a', weight: 3, shape: 'triangle', order: 1 },
+  high: { label: 'High', color: '#e5701c', weight: 4, shape: 'diamond', order: 2 },
+  critical: { label: 'Critical', color: '#d8287a', weight: 6, shape: 'octagon', order: 3 },
 }
 
-export const UNKNOWN_TIER = { label: 'Unrated', color: '#8a9ab3', weight: 2, shape: 'circle', order: -1 }
+export const UNKNOWN_TIER = { label: 'Unrated', color: '#767c73', weight: 2, shape: 'circle', order: -1 }
 
 export const tierMeta = (tier) => TIER_META[String(tier || '').toLowerCase()] || UNKNOWN_TIER
 

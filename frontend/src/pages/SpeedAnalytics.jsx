@@ -18,7 +18,7 @@ export default function SpeedAnalytics() {
 
   return (
     <>
-      <PageHeader title="Speed analytics">Speeds recorded from drives, and roads whose shape asks for less than their design speed.</PageHeader>
+      <PageHeader km="07" eyebrow="Observed speeds" title="Speed analytics">Speeds recorded from drives, and roads whose shape asks for less than their design speed.</PageHeader>
       <div className="mb-4 max-w-md">
         <Segmented label="Readings from" value={source} onChange={setSource} options={[['gps', 'Real GPS drives'], ['simulated', 'Simulated drives']]} />
       </div>

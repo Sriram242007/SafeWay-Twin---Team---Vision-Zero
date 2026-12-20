@@ -28,7 +28,7 @@ function Lookup() {
   }
   return (
     <>
-      <PageHeader title="Open a passport">
+      <PageHeader km="03" eyebrow="Road Safety Passport" title="Open a passport">
         Every segment has a passport: its shape, what makes it risky, the evidence behind the score and what to fix.
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-12">
@@ -95,8 +95,8 @@ function SpeedFit({ road }) {
   const advisory = road.advisory_speed_kmph
   const scale = Math.max(design || 0, advisory || 0, 1) * 1.1
   const bars = [
-    { label: 'Category design speed', v: design, color: '#8a9ab3', note: 'Engineering reference, not a legal limit' },
-    { label: 'Curve advisory (IRC:73 estimate)', v: advisory, color: '#3ddc97', note: 'Uncertified geometry estimate' },
+    { label: 'Category design speed', v: design, color: '#767c73', note: 'Engineering reference, not a legal limit' },
+    { label: 'Curve advisory (IRC:73 estimate)', v: advisory, color: '#d4ff3a', note: 'Uncertified geometry estimate' },
   ]
   return (
     <Panel className="lg:col-span-4" eyebrow="Speed–geometry" title="Speed fit" delay={120}>
@@ -318,7 +318,7 @@ function PassportView({ erId, byCode }) {
   if (road.error && road.data === undefined) {
     return (
       <>
-        <PageHeader title={`ER ${erId}`} />
+        <PageHeader km="03" eyebrow="Road Safety Passport" title={`ER ${erId}`} />
         <div className="panel">
           <ErrorState
             error={road.error}
@@ -340,7 +340,7 @@ function PassportView({ erId, byCode }) {
       <header className="reveal panel mb-4 overflow-hidden">
         <div className="grid items-center gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_auto]">
           <div className="min-w-0">
-            <p className="eyebrow">Road Safety Passport · ER {r.er_id}</p>
+            <p className="eyebrow">KM 03 · Road Safety Passport · ER {r.er_id}</p>
             <h1 className="display mt-2 text-4xl font-black leading-[1.05] sm:text-6xl">{r.road_name || `Segment ${r.er_id}`}</h1>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <RiskBadge tier={r.risk_tier} />
@@ -398,7 +398,7 @@ export default function Passport() {
   if (!road) {
     return (
       <>
-        <PageHeader title="Invalid road ID" />
+        <PageHeader km="03" eyebrow="Road Safety Passport" title="Invalid road ID" />
         <div className="panel">
           <Empty title={`"${erId}" is not a road ID`} icon="alert">Use an ER_ID number, or a DRRP road code such as RR(VR)D-0144.</Empty>
           <div className="flex justify-center pb-8"><Link to="/passport" className="btn-ghost text-xs">Look up a road</Link></div>

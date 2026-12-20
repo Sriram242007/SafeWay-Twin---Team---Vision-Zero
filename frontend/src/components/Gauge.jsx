@@ -24,7 +24,7 @@ export default function Gauge({
   max = 120,
   marker,
   band,
-  color = '#3ddc97',
+  color = '#d4ff3a',
   size = 300,
   label,
   unit,
@@ -42,9 +42,9 @@ export default function Gauge({
   return (
     <div className="relative mx-auto" style={{ width: size, maxWidth: '100%', aspectRatio: '1 / 0.86' }}>
       <svg viewBox={`0 0 ${size} ${size * 0.86}`} className="h-full w-full overflow-visible" role="img" aria-label={label ? `${label}: ${hasValue ? Math.round(value) : 'no reading'} ${unit || ''}` : undefined}>
-        <path d={arc(cx, cy, r, START, START + SWEEP)} fill="none" stroke="#182a44" strokeWidth="16" strokeLinecap="round" />
+        <path d={arc(cx, cy, r, START, START + SWEEP)} fill="none" stroke="#1a1e24" strokeWidth="16" strokeLinecap="round" />
         {band && band[1] > band[0] ? (
-          <path d={arc(cx, cy, r, angle(band[0]), angle(band[1]))} fill="none" stroke="#3ddc97" strokeOpacity="0.16" strokeWidth="16" />
+          <path d={arc(cx, cy, r, angle(band[0]), angle(band[1]))} fill="none" stroke="#d4ff3a" strokeOpacity="0.16" strokeWidth="16" />
         ) : null}
         {hasValue && value > 0 ? (
           <path
@@ -65,9 +65,9 @@ export default function Gauge({
           const [tx, ty] = polar(cx, cy, r - 38, a)
           return (
             <g key={i}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={major ? '#8a9ab3' : '#33496b'} strokeWidth={major ? 2 : 1} />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={major ? '#767c73' : '#353b45'} strokeWidth={major ? 2 : 1} />
               {major ? (
-                <text x={tx} y={ty} fill="#8a9ab3" fontSize="11" fontFamily="Overpass Mono Variable" textAnchor="middle" dominantBaseline="middle">
+                <text x={tx} y={ty} fill="#767c73" fontSize="11" fontFamily="Overpass Mono Variable" textAnchor="middle" dominantBaseline="middle">
                   {Math.round(v)}
                 </text>
               ) : null}
@@ -80,13 +80,13 @@ export default function Gauge({
             const [x1, y1] = polar(cx, cy, r + 12, a)
             const [x2, y2] = polar(cx, cy, r - 10, a)
             return (
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f1f5fa" strokeWidth="3.5" strokeLinecap="round" style={{ transition: 'all .6s' }} />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#eef0ea" strokeWidth="3.5" strokeLinecap="round" style={{ transition: 'all .6s' }} />
             )
           })()
         ) : null}
       </svg>
       <div className="pointer-events-none absolute inset-x-0 top-[34%] flex flex-col items-center">
-        <span className="font-display text-[clamp(56px,18vw,96px)] font-black leading-[1.05]">{display ?? (hasValue ? Math.round(value) : '—')}</span>
+        <span className="font-display text-[clamp(56px,18vw,96px)] font-black leading-[0.8]">{display ?? (hasValue ? Math.round(value) : '—')}</span>
         {unit ? <span className="eyebrow mt-2">{unit}</span> : null}
         {children}
       </div>

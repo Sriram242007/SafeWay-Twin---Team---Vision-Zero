@@ -99,7 +99,7 @@ export function ScoreStrip({ assessment }) {
     <ul className="grid gap-px overflow-hidden rounded-[12px] border border-seam bg-seam grid-cols-2 xl:grid-cols-5">
       {scoreTiles(assessment).map((t) => {
         const known = typeof t.score === 'number'
-        const color = t.tier ? tierMeta(t.tier).color : '#f1f5fa'
+        const color = t.tier ? tierMeta(t.tier).color : '#eef0ea'
         return (
           <li key={t.key} className="flex flex-col bg-deck p-4 first:max-xl:col-span-2">
             <p className="eyebrow">{t.label}</p>

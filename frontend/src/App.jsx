@@ -33,7 +33,7 @@ function OfficialOnly() {
 function NotFound() {
   return (
     <>
-      <PageHeader title="Road not found">
+      <PageHeader km="??" eyebrow="Wrong turn" title="Road not found">
         This page isn't on the route.
       </PageHeader>
       <Link to="/" className="btn-primary">Back to the dashboard</Link>

@@ -18,7 +18,7 @@ export default function VisibilityAnalytics() {
   const state = useApi((signal) => api.visibilityAnalytics({ limit: 20 }, { signal }), [])
   return (
     <>
-      <PageHeader title="Visibility analytics">
+      <PageHeader km="08" eyebrow="Photo evidence" title="Visibility analytics">
         What the vision models and OpenCV read from photos sent by drivers and officials.
       </PageHeader>
       <AsyncBlock

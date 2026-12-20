@@ -255,7 +255,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title={<>Every road,<br className="hidden sm:block" /> scored before it fails.</>}>
+      <PageHeader km="01" eyebrow="Tamil Nadu · rural road network" title={<>Every road,<br className="hidden sm:block" /> scored before it fails.</>}>
         Road Safety Passports rate each segment on geometry, speed fit, surface and who lives along it. Start with the worst, then drive it.
       </PageHeader>
 
@@ -284,7 +284,7 @@ export default function Dashboard() {
             title="Surface condition"
             data={summary.data.surface_distribution}
             delay={240}
-            color="#f1f5fa"
+            color="#eef0ea"
             note={
               summary.data.surface_distribution?.unknown
                 ? `${fmtPct(summary.data.surface_distribution.unknown, sum(summary.data.surface_distribution))} of segments have no surface match yet.`

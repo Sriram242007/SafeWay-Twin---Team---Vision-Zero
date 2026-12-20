@@ -1,13 +1,13 @@
 /** Every page in the menus. `short` is the phone label; `tab` puts an official page in the phone's bottom bar. */
 export const OFFICIAL_NAV = [
-  { to: '/', label: 'Dashboard', short: 'Home', icon: 'dashboard', end: true, tab: true },
-  { to: '/map', label: 'Risk map', short: 'Map', icon: 'map', tab: true },
-  { to: '/passport', label: 'Road passports', short: 'Passport', icon: 'passport', tab: true },
-  { to: '/inspect', label: 'AI inspection', short: 'Inspect', icon: 'inspect', tab: true },
-  { to: '/speed', label: 'Speed analytics', icon: 'speed' },
-  { to: '/visibility', label: 'Visibility analytics', icon: 'eye' },
-  { to: '/plan', label: 'Intervention planner', icon: 'plan' },
-  { to: '/verify', label: 'Improvement tracker', icon: 'verify' },
+  { to: '/', km: '01', label: 'Dashboard', short: 'Home', icon: 'dashboard', end: true, tab: true },
+  { to: '/map', km: '02', label: 'Risk Map', short: 'Map', icon: 'map', tab: true },
+  { to: '/passport', km: '03', label: 'Road Passport', short: 'Passport', icon: 'passport', tab: true },
+  { to: '/inspect', km: '05', label: 'AI Inspection', short: 'Inspect', icon: 'inspect', tab: true },
+  { to: '/speed', km: '07', label: 'Speed analytics', icon: 'speed' },
+  { to: '/visibility', km: '08', label: 'Visibility analytics', icon: 'eye' },
+  { to: '/plan', km: '06', label: 'Intervention Planner', icon: 'plan' },
+  { to: '/verify', km: '09', label: 'Improvement tracker', icon: 'verify' },
 ]
 
 export const DRIVER_NAV = [

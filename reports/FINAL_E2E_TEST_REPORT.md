@@ -1,6 +1,6 @@
-# SafeWay Twin (RoadGuard AI): final end-to-end test report
+# SafeWay Twin: final end-to-end test report
 
-Date: 20 December 2026. Base commit `cd60f9e` plus uncommitted work. Only tests that actually ran are listed.
+Date: 20 December 2026. Base commit `cd60f9e` plus this work; updated after `6e12351` added the day/night model. Only tests that actually ran are listed.
 
 ## Setup
 
@@ -22,7 +22,7 @@ Date: 20 December 2026. Base commit `cd60f9e` plus uncommitted work. Only tests 
 | 8 | Upload a foggy image | Upload passed (synthetic image) |
 | 9 | Weather classification | Ran, but **wrong**: the synthetic fog image was classed "Clear" at 62.5%. OpenCV rated its visibility "Poor" (index 0.63). |
 | 10 | Upload a nighttime image | Pass. OpenCV screened it as dark. |
-| 11 | Day/night and OpenCV assessment | **Fail / not run for day/night**: `day_night_classifier.joblib` is not in the repository, so the app shows "Not checked". OpenCV assessment passed. |
+| 11 | Day/night and OpenCV assessment | Pass (retested with `day_night_classifier.joblib`): six ACDC night frames classed "night" (88% to 100%), the daytime demo image "day". |
 
 A driver hazard report (pothole, simulated position) and the voice settings page also worked.
 
@@ -36,7 +36,7 @@ A driver hazard report (pothole, simulated position) and the voice settings page
 | 4 | Select a road on the map | Pass (ER 1014294 selected by clicking) |
 | 5 | Road Safety Passport | Pass (ER 1017234) |
 | 6 | Geometry and speed risk | Pass |
-| 7 | Image analysis findings | Pass, except day/night (model file missing) |
+| 7 | Image analysis findings | Pass |
 | 8 | Generate interventions | Pass |
 | 9 | Apply a budget | Pass: ₹25 lakh, ₹24.6 lakh allocated over 29 segments, district 542 |
 | 10 | Review prioritised improvements | Pass |
@@ -54,7 +54,7 @@ Also passed: speed analytics (simulated readings shown separately from GPS), vis
 
 | Case | How tested | Result |
 |---|---|---|
-| Missing model weights | pytest, and live for day/night | Reported as unavailable |
+| Missing model weights | pytest, and live for day/night before its file was added | Reported as unavailable |
 | Corrupted image | pytest and browser | `INVALID_IMAGE` shown |
 | Invalid GPS | pytest | Rejected |
 | Invalid road ID | pytest and browser | `SEGMENT_NOT_FOUND` shown |
@@ -66,21 +66,20 @@ Also passed: speed analytics (simulated readings shown separately from GPS), vis
 
 | Suite | Result |
 |---|---|
-| `tests/test_end_to_end.py` | 30 passed, 1 skipped (needs the real day/night model) |
-| All other `tests/` | 93 passed, 14 failed |
-| **Total pytest** | **123 passed, 14 failed, 1 skipped** |
+| `tests/test_end_to_end.py` | 31 passed |
+| All other `tests/` | 94 passed, 13 failed |
+| **Total pytest** | **125 passed, 13 failed** |
 | Frontend `vitest` | 49 passed |
 | `oxlint` | 0 errors, 3 warnings (set-state-in-effect) |
 | `vite build` | Succeeded |
 | Layout at 375 px | 13 pages, no horizontal overflow (overflow only; not a visual review of each page) |
 
-### The 14 failures
+### The 13 failures
 
 All need data or model files that are not on this machine or not in the repository:
 
 - `test_acdc_nighttime_preprocessing.py`: 2
 - `test_pothole_vision.py`: 2
-- `test_risk_intelligence_engine.py`: 1 (day/night model)
 - `test_nighttime_hazard_detector.py`: 1
 - `test_preprocessed_splits.py`: 4 (hard-coded paths from another computer)
 - `test_visibility_intelligence.py`: 4
