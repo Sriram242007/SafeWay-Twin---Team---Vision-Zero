@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client.js'
+import { ConfidenceMeter, TreatmentList } from '../components/Assessment.jsx'
 import Gauge from '../components/Gauge.jsx'
 import Icon from '../components/Icon.jsx'
 import { PageHeader, Panel } from '../components/Layout.jsx'
+import LiveAssessment from '../components/LiveAssessment.jsx'
 import { RiskBadge, TierGlyph } from '../components/Risk.jsx'
 import { SegmentMap } from '../components/RoadMap.jsx'
-import { AsyncBlock, Empty, ErrorState, Loading } from '../components/States.jsx'
+import { AsyncBlock, Empty, ErrorState, Skeleton } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
+import { districtLabel, parseRoadId } from '../lib/assessment.js'
 import { fmtDistance, fmtInt, fmtNum, humanize } from '../lib/format.js'
 import { interventionMeta } from '../lib/interventions.js'
 import { tierMeta } from '../lib/risk.js'
@@ -20,30 +23,31 @@ function Lookup() {
   const critical = useApi((signal) => api.roads({ risk_tier: 'critical', limit: 6 }, { signal }), [])
   const submit = (e) => {
     e.preventDefault()
-    const id = value.trim()
-    if (/^\d+$/.test(id)) navigate(`/passport/${id}`)
+    const road = parseRoadId(value)
+    if (road) navigate(`/passport/${encodeURIComponent(road.id)}`)
   }
   return (
     <>
-      <PageHeader km="03" eyebrow="Road Safety Passport" title="Open a passport">
+      <PageHeader title="Open a passport">
         Every segment has a passport: its shape, what makes it risky, the evidence behind the score and what to fix.
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-12">
-        <Panel className="lg:col-span-5" eyebrow="Look up" title="By road ID (ER_ID)">
+        <Panel className="lg:col-span-5" eyebrow="Look up" title="By road ID">
           <form onSubmit={submit} className="flex gap-2">
-            <label htmlFor="er" className="sr-only">ER_ID</label>
+            <label htmlFor="er" className="sr-only">ER_ID or road code</label>
             <input
               id="er"
               className="field font-mono text-base"
-              inputMode="numeric"
               placeholder="e.g. 1845258"
               value={value}
-              onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))}
+              onChange={(e) => setValue(e.target.value)}
+              aria-describedby="er-hint"
             />
-            <button type="submit" className="btn-primary" disabled={!value}>
+            <button type="submit" className="btn-primary" disabled={!parseRoadId(value)}>
               <Icon name="search" size={16} /> Open
             </button>
           </form>
+          <p id="er-hint" className="mt-2 text-xs text-paint-3">An ER_ID number, or a DRRP road code such as RR(VR)D-0144.</p>
           <p className="mt-3 text-sm text-paint-2">
             Or <Link to="/map" className="text-hivis underline-offset-4 hover:underline">pick a road on the map</Link>.
           </p>
@@ -76,7 +80,7 @@ function Lookup() {
 function Metric({ label, value, unit, hint }) {
   return (
     <div className="bg-deck p-3.5">
-      <dt className="eyebrow text-[10px]">{label}</dt>
+      <dt className="eyebrow">{label}</dt>
       <dd className="mt-1 text-xl font-semibold">
         {value}
         {unit ? <span className="ml-1 text-xs font-normal text-paint-2">{unit}</span> : null}
@@ -91,8 +95,8 @@ function SpeedFit({ road }) {
   const advisory = road.advisory_speed_kmph
   const scale = Math.max(design || 0, advisory || 0, 1) * 1.1
   const bars = [
-    { label: 'Category design speed', v: design, color: '#767c73', note: 'Engineering reference, not a legal limit' },
-    { label: 'Curve advisory (IRC:73 estimate)', v: advisory, color: '#d4ff3a', note: 'Uncertified geometry estimate' },
+    { label: 'Category design speed', v: design, color: '#8a9ab3', note: 'Engineering reference, not a legal limit' },
+    { label: 'Curve advisory (IRC:73 estimate)', v: advisory, color: '#3ddc97', note: 'Uncertified geometry estimate' },
   ]
   return (
     <Panel className="lg:col-span-4" eyebrow="Speed–geometry" title="Speed fit" delay={120}>
@@ -112,15 +116,15 @@ function SpeedFit({ road }) {
       </div>
       <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-seam bg-seam">
         <div className="bg-deck p-3">
-          <p className="eyebrow text-[10px]">Gap</p>
+          <p className="eyebrow">Gap</p>
           <p className="mt-1 text-2xl font-semibold">{fmtNum(road.speed_geometry_gap_kmph, 0)}<span className="ml-1 text-xs text-paint-2">km/h</span></p>
         </div>
         <div className="bg-deck p-3">
-          <p className="eyebrow text-[10px]">Incompatibility</p>
+          <p className="eyebrow">Incompatibility</p>
           <p className="mt-1 text-2xl font-semibold">{has(road.speed_incompatibility_ratio) ? `${fmtNum(road.speed_incompatibility_ratio * 100, 0)}%` : '—'}</p>
         </div>
       </div>
-      <Link to={`/drive?er_id=${road.er_id}`} className="btn-ghost mt-5 w-full text-xs">
+      <Link to={`/drive/live?er_id=${road.er_id}`} className="btn-ghost mt-5 w-full text-xs">
         <Icon name="drive" size={16} /> Simulate a drive on this road
       </Link>
     </Panel>
@@ -142,6 +146,9 @@ const FACTOR_LABEL = {
   total_facilities_250m: 'Facilities within 250 m',
   design_speed_kmph: 'Design speed',
   advisory_speed_kmph: 'Curve advisory speed',
+  roadcatego: 'Road category',
+  district_id: 'District',
+  district_i: 'District',
 }
 
 /** Accepts factors as strings or objects ({ code|factor, label, value, unit, contribution|points|weight, detail }). */
@@ -150,7 +157,7 @@ function normaliseFactor(f) {
   const amount = f.contribution ?? f.points ?? f.weight ?? null
   return {
     key: f.code || f.factor || f.label,
-    label: FACTOR_LABEL[f.code] || f.label || humanize(f.code || f.factor),
+    label: FACTOR_LABEL[String(f.code || f.factor || '').toLowerCase()] || f.label || humanize(f.code || f.factor),
     value: f.value,
     unit: f.unit,
     amount: typeof amount === 'number' ? amount : null,
@@ -224,45 +231,22 @@ function passportInputs(road) {
     { label: 'OSM road class', ok: osmMatched, detail: osmMatched ? humanize(road.osm_highway) : 'No OpenStreetMap match' },
     { label: 'Settlements nearby', ok: has(road.habitations_250m), detail: has(road.habitations_250m) ? `${fmtInt(road.habitations_250m)} habitations within 250 m` : 'Not recorded' },
     { label: 'Schools & facilities', ok: has(road.total_facilities_250m) || has(road.osm_edu_150m), detail: has(road.total_facilities_250m) ? `${fmtInt(road.total_facilities_250m)} facilities within 250 m` : 'Not recorded' },
-    { label: 'Field inspection', ok: false, detail: 'No camera or field evidence linked yet' },
   ]
 }
 
-function Evidence({ road, risk }) {
-  const conf = risk.data?.confidence
+function Evidence({ road, risk, assessment }) {
   const evidence = risk.data?.evidence
-  const confScore = typeof conf === 'number' ? conf : conf?.score
-  const confPct = typeof confScore === 'number' ? (confScore <= 1 ? confScore * 100 : confScore) : null
   const inputs = Array.isArray(evidence)
     ? evidence.map((e) => ({ label: e.label || humanize(e.source), ok: e.status ? e.status === 'present' || e.status === 'verified' : !!e.ok, detail: e.detail }))
     : passportInputs(road)
 
   return (
     <Panel className="lg:col-span-5" eyebrow="Trust" title="Confidence & evidence" delay={200}>
-      <div className="rounded-[12px] border border-seam bg-night/50 p-4">
-        <p className="eyebrow text-[10px]">Evidence confidence</p>
-        {risk.loading && !risk.data ? (
-          <p className="mt-2 text-sm text-paint-3">Checking…</p>
-        ) : confPct !== null ? (
-          <>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-4xl font-semibold">{fmtNum(confPct, 0)}%</span>
-              {conf?.level ? <span className="eyebrow">{conf.level}</span> : null}
-            </div>
-            <div className="mt-2 h-2 rounded-full bg-deck-2">
-              <div className="h-full rounded-full bg-hivis" style={{ width: `${Math.min(100, confPct)}%` }} />
-            </div>
-            {conf?.missing_inputs?.length ? (
-              <p className="mt-2 text-xs text-paint-3">Missing: {conf.missing_inputs.map(humanize).join(', ')}</p>
-            ) : null}
-          </>
-        ) : (
-          <p className="mt-2 text-sm text-paint-2">
-            The API doesn't report a confidence score for this passport yet. The inputs below show what the score is built on.
-          </p>
-        )}
-      </div>
-      <ul className="mt-4 space-y-2.5">
+      <AsyncBlock state={assessment} compact loadingLabel="Weighing the evidence">
+        {(a) => <ConfidenceMeter confidence={a.data_confidence} />}
+      </AsyncBlock>
+      <h3 className="display mt-6 text-lg font-bold">What the passport is built on</h3>
+      <ul className="mt-3 space-y-2.5">
         {inputs.map((e) => (
           <li key={e.label} className="flex items-start gap-3">
             <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${e.ok ? 'bg-hivis text-hivis-ink' : 'border border-seam-2 text-paint-3'}`}>
@@ -275,7 +259,6 @@ function Evidence({ road, risk }) {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-[11px] text-paint-3">{Array.isArray(evidence) ? 'Evidence as reported by the risk endpoint.' : 'Read from the passport record.'}</p>
     </Panel>
   )
 }
@@ -300,18 +283,19 @@ function Exposure({ road }) {
   )
 }
 
-function Recommendation({ road }) {
+function Recommendation({ road, plan }) {
   const iv = interventionMeta(road.recommended_intervention)
   return (
     <Panel className="lg:col-span-7" eyebrow="Recommendation" title="What to fix" delay={280}>
       <div className="relative overflow-hidden rounded-[14px] bg-sign p-6 text-white shadow-[inset_0_0_0_3px_#0b6b44,inset_0_0_0_5px_rgba(255,255,255,.85)]">
         <p className="font-mono text-[10px] tracking-[0.2em] text-white/70">RECOMMENDED TREATMENT</p>
-        <p className="display mt-2 text-3xl font-black leading-none sm:text-4xl">{iv.label}</p>
+        <p className="display mt-2 text-3xl font-black leading-tight sm:text-4xl">{iv.label}</p>
         {iv.description ? <p className="mt-3 max-w-xl text-sm text-white/85">{iv.description}</p> : null}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      {plan ? <div className="mt-6"><TreatmentList plan={plan} /></div> : null}
+      <div className="mt-5 flex flex-wrap gap-2">
         <Link to={`/plan?district_id=${road.district_id}`} className="btn-primary text-xs">
-          <Icon name="plan" size={16} /> Plan district {road.district_id}
+          <Icon name="plan" size={16} /> Plan {districtLabel(road.district_id).toLowerCase()}
         </Link>
         <Link to={`/map?district=${road.district_id}`} className="btn-ghost text-xs">
           <Icon name="map" size={16} /> See the district on the map
@@ -321,15 +305,20 @@ function Recommendation({ road }) {
   )
 }
 
-function PassportView({ erId }) {
+function PassportView({ erId, byCode }) {
   const road = useApi((signal) => api.road(erId, { signal }), [erId])
-  const risk = useApi((signal) => api.roadRisk(erId, { signal }), [erId])
+  // A road code can open this page, but everything after that asks by the exact ER_ID.
+  const exactId = road.data?.er_id
+  const risk = useApi((signal) => api.roadRisk(exactId, { signal }), [exactId], { enabled: !!exactId })
+  const base = useApi((signal) => api.roadAssessment(exactId, {}, { signal }), [exactId], { enabled: !!exactId })
+  const [live, setLive] = useState(null)
+  const assessment = live ? { data: live.assessment } : base
 
-  if (road.data === undefined && road.loading) return <Loading label={`Opening passport ${erId}`} />
+  if (road.data === undefined && road.loading) return <Skeleton label={`Opening passport ${erId}`} />
   if (road.error && road.data === undefined) {
     return (
       <>
-        <PageHeader km="03" eyebrow="Road Safety Passport" title={`ER ${erId}`} />
+        <PageHeader title={`ER ${erId}`} />
         <div className="panel">
           <ErrorState
             error={road.error}
@@ -351,11 +340,11 @@ function PassportView({ erId }) {
       <header className="reveal panel mb-4 overflow-hidden">
         <div className="grid items-center gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_auto]">
           <div className="min-w-0">
-            <p className="eyebrow">KM 03 · Road Safety Passport · ER {r.er_id}</p>
-            <h1 className="display mt-2 text-4xl font-black leading-[0.9] sm:text-6xl">{r.road_name || `Segment ${r.er_id}`}</h1>
+            <p className="eyebrow">Road Safety Passport · ER {r.er_id}</p>
+            <h1 className="display mt-2 text-4xl font-black leading-[1.05] sm:text-6xl">{r.road_name || `Segment ${r.er_id}`}</h1>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <RiskBadge tier={r.risk_tier} />
-              <span className="sign-plate text-xs">District {r.district_id}</span>
+              <span className="sign-plate text-xs">{districtLabel(r.district_id)}</span>
               {r.road_category ? <span className="rounded-full border border-seam-2 px-2.5 py-1 font-mono text-[11px] text-paint-2">{r.road_category}</span> : null}
               {r.surface_clean ? <span className="rounded-full border border-seam-2 px-2.5 py-1 text-[11px] text-paint-2">Surface: {humanize(r.surface_clean)}</span> : null}
             </div>
@@ -365,6 +354,13 @@ function PassportView({ erId }) {
           </div>
         </div>
       </header>
+
+      {byCode ? (
+        <p role="note" className="mb-4 flex items-start gap-3 rounded-[12px] border border-seam-2 bg-deck p-4 text-sm">
+          <Icon name="info" size={18} className="mt-0.5 shrink-0 text-paint-2" />
+          <span>Several roads can share the code <b className="font-mono">{erId}</b>. This is the first one found. To open an exact road, use its ER_ID.</span>
+        </p>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-12">
         <Panel className="lg:col-span-8" eyebrow="Geometry" title="Shape of the road" delay={80}>
@@ -385,10 +381,11 @@ function PassportView({ erId }) {
           </dl>
         </Panel>
         <SpeedFit road={r} />
+        <LiveAssessment road={r} base={base} live={live} onLive={setLive} />
         <ContributingRisks risk={risk} />
-        <Evidence road={r} risk={risk} />
+        <Evidence road={r} risk={risk} assessment={assessment} />
         <Exposure road={r} />
-        <Recommendation road={r} />
+        <Recommendation road={r} plan={assessment.data?.recommended_interventions} />
       </div>
     </>
   )
@@ -397,16 +394,17 @@ function PassportView({ erId }) {
 export default function Passport() {
   const { erId } = useParams()
   if (!erId) return <Lookup />
-  if (!/^\d+$/.test(erId)) {
+  const road = parseRoadId(erId)
+  if (!road) {
     return (
       <>
-        <PageHeader km="03" eyebrow="Road Safety Passport" title="Invalid road ID" />
+        <PageHeader title="Invalid road ID" />
         <div className="panel">
-          <Empty title={`"${erId}" is not a valid ER_ID`} icon="alert">Road IDs are whole numbers.</Empty>
+          <Empty title={`"${erId}" is not a road ID`} icon="alert">Use an ER_ID number, or a DRRP road code such as RR(VR)D-0144.</Empty>
           <div className="flex justify-center pb-8"><Link to="/passport" className="btn-ghost text-xs">Look up a road</Link></div>
         </div>
       </>
     )
   }
-  return <PassportView key={erId} erId={erId} />
+  return <PassportView key={road.id} erId={road.id} byCode={road.kind === 'drrp'} />
 }

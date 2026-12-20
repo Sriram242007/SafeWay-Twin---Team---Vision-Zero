@@ -8,6 +8,7 @@ import { RiskBadge, TierGlyph } from '../components/Risk.jsx'
 import { BaseTiles } from '../components/RoadMap.jsx'
 import { ErrorState } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
+import { cleanDistrict, districtLabel } from '../lib/assessment.js'
 import { fmtDistance, fmtInt, fmtNum } from '../lib/format.js'
 import { lineCoords, toLatLngs, TN_BOUNDS } from '../lib/geo.js'
 import { interventionMeta } from '../lib/interventions.js'
@@ -49,7 +50,7 @@ function Segment({ road, selected, onSelect }) {
   if (coords.length >= 2) {
     return (
       <>
-        {selected ? <Polyline positions={toLatLngs(coords)} pathOptions={{ color: '#d4ff3a', weight: m.weight + 8, opacity: 0.45 }} /> : null}
+        {selected ? <Polyline positions={toLatLngs(coords)} pathOptions={{ color: '#3ddc97', weight: m.weight + 8, opacity: 0.45 }} /> : null}
         <Polyline positions={toLatLngs(coords)} pathOptions={{ color: m.color, weight: m.weight, opacity: 0.95 }} eventHandlers={handlers}>
           {tip}
         </Polyline>
@@ -61,7 +62,7 @@ function Segment({ road, selected, onSelect }) {
       <CircleMarker
         center={[road.centroid.lat, road.centroid.lon]}
         radius={2 + m.weight}
-        pathOptions={{ color: selected ? '#d4ff3a' : '#08090b', weight: 2, fillColor: m.color, fillOpacity: 0.95 }}
+        pathOptions={{ color: selected ? '#3ddc97' : '#0a1322', weight: 2, fillColor: m.color, fillOpacity: 0.95 }}
         eventHandlers={handlers}
       >
         {tip}
@@ -119,7 +120,7 @@ function FilterBar({ params, setParam, options }) {
             inputMode="numeric"
             placeholder="District ID"
             defaultValue={params.get('district') || ''}
-            onBlur={(e) => setParam('district', e.target.value.replace(/\D/g, ''))}
+            onBlur={(e) => setParam('district', cleanDistrict(e.target.value))}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           />
         )}
@@ -142,7 +143,7 @@ function FilterBar({ params, setParam, options }) {
         <label className="col-span-2 inline-flex cursor-pointer items-center gap-2 text-xs text-paint-2 sm:ml-1">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-[#d4ff3a]"
+            className="h-4 w-4 accent-[#3ddc97]"
             checked={params.get('school') === '1'}
             onChange={(e) => setParam('school', e.target.checked ? '1' : '')}
           />
@@ -179,7 +180,7 @@ function SegmentDrawer({ road, onClose }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="eyebrow">ER {road.er_id} · District {road.district_id}</p>
+          <p className="eyebrow">ER {road.er_id} · {districtLabel(road.district_id)}</p>
           <h2 className="display mt-1 text-2xl font-extrabold leading-none">{road.road_name || `Segment ${road.er_id}`}</h2>
         </div>
         <button type="button" onClick={onClose} className="btn-quiet -mr-2 -mt-1 p-2" aria-label="Close details">
@@ -196,20 +197,20 @@ function SegmentDrawer({ road, onClose }) {
         ) : null}
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        <div><dt className="eyebrow text-[10px]">Length</dt><dd className="mt-0.5 font-semibold">{fmtDistance(road.length_m)}</dd></div>
-        <div><dt className="eyebrow text-[10px]">Tightest curve</dt><dd className="mt-0.5 font-semibold">{road.min_curve_radius_m != null ? `R ${fmtNum(road.min_curve_radius_m, 0)} m` : '—'}</dd></div>
-        <div><dt className="eyebrow text-[10px]">Design speed</dt><dd className="mt-0.5 font-semibold">{fmtNum(road.design_speed_kmph, 0)} km/h</dd></div>
-        <div><dt className="eyebrow text-[10px]">Curve advisory</dt><dd className="mt-0.5 font-semibold">{fmtNum(road.advisory_speed_kmph, 0)} km/h</dd></div>
+        <div><dt className="eyebrow">Length</dt><dd className="mt-0.5 font-semibold">{fmtDistance(road.length_m)}</dd></div>
+        <div><dt className="eyebrow">Tightest curve</dt><dd className="mt-0.5 font-semibold">{road.min_curve_radius_m != null ? `R ${fmtNum(road.min_curve_radius_m, 0)} m` : '—'}</dd></div>
+        <div><dt className="eyebrow">Design speed</dt><dd className="mt-0.5 font-semibold">{fmtNum(road.design_speed_kmph, 0)} km/h</dd></div>
+        <div><dt className="eyebrow">Curve advisory</dt><dd className="mt-0.5 font-semibold">{fmtNum(road.advisory_speed_kmph, 0)} km/h</dd></div>
       </dl>
       <div className="mt-4 rounded-[10px] border border-seam bg-night/60 p-3">
-        <p className="eyebrow text-[10px]">Recommended</p>
+        <p className="eyebrow">Recommended</p>
         <p className="mt-1 font-semibold">{iv.label}</p>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Link to={`/passport/${road.er_id}`} className="btn-primary text-xs">
           <Icon name="passport" size={16} /> Passport
         </Link>
-        <Link to={`/drive?er_id=${road.er_id}`} className="btn-ghost text-xs">
+        <Link to={`/drive/live?er_id=${road.er_id}`} className="btn-ghost text-xs">
           <Icon name="drive" size={16} /> Drive it
         </Link>
       </div>
@@ -274,7 +275,6 @@ export default function RiskMap() {
       <div className="pointer-events-none absolute inset-0 z-[500] flex flex-col p-3 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="pointer-events-auto reveal">
-            <p className="eyebrow">KM 02 · Interactive</p>
             <h1 className="display text-4xl font-black leading-none drop-shadow-[0_2px_12px_rgba(0,0,0,.9)] sm:text-5xl">Risk Map</h1>
           </div>
           <div className="w-full lg:w-auto lg:max-w-[640px]">

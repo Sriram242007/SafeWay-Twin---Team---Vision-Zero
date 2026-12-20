@@ -1,6 +1,24 @@
 import Icon from './Icon.jsx'
 
-/** Loading: a short stretch of road with lane paint moving along it. */
+/** Placeholder shapes in roughly the layout that is coming. `label` is for screen readers. */
+export function Skeleton({ label = 'Loading', compact = false }) {
+  return (
+    <div role="status" aria-live="polite" className={compact ? 'space-y-3 py-2' : 'grid gap-4 lg:grid-cols-12'}>
+      <span className="sr-only">{label}…</span>
+      {compact
+        ? ['w-2/3', 'w-full', 'w-5/6'].map((w) => <div key={w} className={`skeleton h-5 ${w}`} />)
+        : ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'].map((w, i) => (
+            <div key={i} className={`panel space-y-3 p-5 ${w}`}>
+              <div className="skeleton h-6 w-1/3" />
+              <div className="skeleton h-32 w-full" />
+              <div className="skeleton h-4 w-3/4" />
+            </div>
+          ))}
+    </div>
+  )
+}
+
+/** Work in progress with no layout to hint at, such as models reading a photo. */
 export function Loading({ label = 'Loading road data', className = '', compact = false }) {
   return (
     <div role="status" aria-live="polite" className={`flex flex-col items-center justify-center gap-3 ${compact ? 'py-6' : 'py-14'} ${className}`}>
@@ -39,7 +57,7 @@ export function ErrorState({ error, onRetry, title, className = '', compact = fa
   const unavailable = error?.isUnavailable
   const offline = error?.code === 'NETWORK_ERROR'
   const heading =
-    title || (offline ? 'SafeWay API is offline' : unavailable ? 'Not available yet' : 'Something went wrong')
+    title || (offline ? 'The server is offline' : unavailable ? 'Not available yet' : 'Something went wrong')
   return (
     <div
       role="alert"
@@ -47,7 +65,7 @@ export function ErrorState({ error, onRetry, title, className = '', compact = fa
     >
       <span
         className={`grid h-11 w-11 place-items-center rounded-full border ${
-          unavailable ? 'border-seam-2 text-paint-2' : 'border-risk-critical/60 text-risk-critical'
+          unavailable ? 'border-seam-2 text-paint-2' : 'border-risk-critical/60 text-danger'
         }`}
       >
         <Icon name={unavailable ? 'info' : 'alert'} />
@@ -73,7 +91,7 @@ export function ErrorState({ error, onRetry, title, className = '', compact = fa
 /** Wrap an async block: loading → error → empty → children(data). Holds old data while refetching. */
 export function AsyncBlock({ state, isEmpty, empty, loadingLabel, compact, children }) {
   const { data, error, loading, reload } = state
-  if (data === undefined && loading) return <Loading label={loadingLabel} compact={compact} />
+  if (data === undefined && loading) return <Skeleton label={loadingLabel} compact={compact} />
   if (error && data === undefined) return <ErrorState error={error} onRetry={reload} compact={compact} />
   if (data !== undefined && isEmpty?.(data)) return empty || <Empty />
   if (data === undefined) return null

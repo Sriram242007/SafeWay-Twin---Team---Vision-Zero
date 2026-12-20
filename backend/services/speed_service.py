@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+import logging
 import math
-from typing import Any
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from typing import Any, Optional
 
 import numpy as np
 from shapely.geometry import LineString, Point
 from shapely.ops import transform as shapely_transform
 
+from backend.db.hazard_store import HazardReportStore
+from backend.db.observation_store import ObservationStore
 from backend.db.road_store import ParquetRoadDataStore, RoadDataStore
+from backend.schemas.observations import DriverSpeedResponse, ReportedHazardAhead, SpeedSource
 from src.geospatial.geometry import parse_geometry
+from src.speed.route_warnings import RouteWarningEngine
 from src.speed.schemas import (
     AdvisoryCertificationStatus,
     CompatibilityStatus,
@@ -27,6 +34,15 @@ from src.speed.schemas import (
     WarningConfig,
     WarningSeverity,
 )
+
+logger = logging.getLogger(__name__)
+
+# Reports older than this are no longer announced to drivers.
+_REPORT_MAX_AGE = timedelta(days=30)
+# Same-type reports this close together are announced as one hazard.
+_REPORT_CLUSTER_M = 100.0
+# Slower than this the vehicle is parked or in a queue, which says nothing about operating speed.
+_MIN_RECORDED_KMPH = 5.0
 
 # WGS84 ellipsoid constants for Transverse Mercator (UTM Zone 44N, EPSG:32644, lon0=81E)
 _WGS84_A = 6378137.0
@@ -136,9 +152,22 @@ def _round_advisory(raw_kmph: float, cap_kmph: float, cfg: WarningConfig) -> flo
 class SpeedApiService:
     """Evaluates TelemetryPoint against real road geometry and IRC:73 curve advisory speeds."""
 
-    def __init__(self, road_store: RoadDataStore, config: WarningConfig | None = None) -> None:
+    def __init__(
+        self,
+        road_store: RoadDataStore,
+        config: WarningConfig | None = None,
+        *,
+        hazard_store: HazardReportStore | None = None,
+        observations: ObservationStore | None = None,
+    ) -> None:
         self._road_store = road_store
         self._config = config or WarningConfig()
+        self._hazard_store = hazard_store
+        self._observations = observations
+        # Module 2's warning rules, fed by this service's own evaluation. Repeats are left to the client.
+        self._warning_engine = RouteWarningEngine(
+            analyzer=SimpleNamespace(evaluate=self._evaluate), config=self._config
+        )
         self._curve_cache: dict[int, tuple[LineString, list[CurveHazard]]] = {}
 
     def _get_metric_and_curves(
@@ -218,6 +247,117 @@ class SpeedApiService:
         return metric_geom, hazards
 
     def observe(self, telemetry: TelemetryPoint) -> SegmentEvaluationResult:
+        """Evaluate one speed reading and attach Module 2's advance warnings."""
+        return self._warning_engine.evaluate_point(telemetry)
+
+    def observe_driver(
+        self, telemetry: TelemetryPoint, *, source: Optional[SpeedSource] = None
+    ) -> DriverSpeedResponse:
+        """``observe`` for the driver screen: adds reports ahead and, given a source, keeps the reading."""
+        result = self.observe(telemetry)
+        if source is not None:
+            self._record(result, source)
+        return DriverSpeedResponse(
+            **result.model_dump(), reported_hazards=self._reports_ahead(result)
+        )
+
+    def _record(self, result: SegmentEvaluationResult, source: SpeedSource) -> None:
+        """Keep road, speed and conditions only. A storage fault must not cost the driver a warning."""
+        comp = result.speed_comparison
+        if (
+            self._observations is None
+            or comp.observed_speed_kmph < _MIN_RECORDED_KMPH
+            or result.snap_distance_m > self._config.max_snap_distance_m
+        ):
+            return
+        try:
+            self._observations.add_speed(
+                er_id=result.matched_er_id,
+                source=source,
+                observed_speed_kmph=comp.observed_speed_kmph,
+                advisory_speed_kmph=comp.compared_advisory_speed_kmph,
+                adjusted_advisory_kmph=comp.weather_adjusted_advisory_speed_kmph,
+                weather_condition=result.weather_condition.value,
+                compatibility_status=result.compatibility_status.value,
+            )
+        except Exception:
+            logger.exception("Could not store a speed reading")
+
+    def _reports_ahead(self, result: SegmentEvaluationResult) -> list[ReportedHazardAhead]:
+        """Recent driver reports further along this road, nearest first, with near-duplicates merged."""
+        if self._hazard_store is None:
+            return []
+        reports = self._hazard_store.list_reports(er_id=result.matched_er_id, limit=200)
+        if not reports:
+            return []
+        metric_geom, _ = self._get_metric_and_curves(self._road_store.get_by_er_id(result.matched_er_id))
+        oldest = datetime.now(timezone.utc) - _REPORT_MAX_AGE
+        ahead: list[tuple[float, dict[str, Any]]] = []
+        for report in reports:
+            if datetime.fromisoformat(report["created_at"].replace("Z", "+00:00")) < oldest:
+                continue
+            point = Point(_wgs84_to_utm44n(report["lon"], report["lat"]))
+            if point.distance(metric_geom) > self._config.max_snap_distance_m:
+                continue
+            delta = float(metric_geom.project(point)) - result.chainage_m
+            if result.direction == TravelDirection.REVERSE:
+                delta = -delta
+            if 0.0 <= delta <= self._config.lookahead_distance_m:
+                ahead.append((delta, report))
+
+        merged: list[ReportedHazardAhead] = []
+        for delta, report in sorted(ahead, key=lambda pair: pair[0]):
+            same = next(
+                (
+                    m
+                    for m in merged
+                    if m.hazard_type == report["hazard_type"] and delta - m.distance_m <= _REPORT_CLUSTER_M
+                ),
+                None,
+            )
+            if same is not None:
+                same.report_count += 1
+                same.latest_reported_at = max(same.latest_reported_at, report["created_at"])
+                continue
+            merged.append(
+                ReportedHazardAhead(
+                    hazard_type=report["hazard_type"],
+                    distance_m=round(delta, 1),
+                    report_count=1,
+                    latest_reported_at=report["created_at"],
+                )
+            )
+        return merged
+
+    def _school_zone_ahead(
+        self, record: dict[str, Any], *, total_len: float, chainage_m: float, forward: bool, v_mps: float | None
+    ) -> Optional[UpcomingHazardDistance]:
+        """The passport flags the whole road, not a spot, so Module 2 places the zone at its midpoint."""
+        if int(record.get("school_zone_flag") or 0) != 1:
+            return None
+        middle = total_len * 0.5
+        delta = middle - chainage_m if forward else chainage_m - middle
+        if not 0.0 <= delta <= self._config.lookahead_distance_m:
+            return None
+        er_id = int(record["ER_ID"])
+        lat, lon = record.get("centroid_lat"), record.get("centroid_lon")
+        if lat is None or lon is None:
+            return None
+        return UpcomingHazardDistance(
+            hazard_id=f"school-{er_id}",
+            er_id=er_id,
+            hazard_type=HazardType.SCHOOL_ZONE,
+            distance_m=round(delta, 2),
+            time_to_hazard_s=round(delta / v_mps, 2) if v_mps is not None else None,
+            location=GeoPoint(lat=float(lat), lon=float(lon)),
+            chainage_m=round(middle, 2),
+            target_advisory_speed_kmph=None,
+            is_target_officially_certified=False,
+            is_high_risk_approach=False,
+            reasons=["This road is flagged as a school zone; the school's exact position is not recorded."],
+        )
+
+    def _evaluate(self, telemetry: TelemetryPoint) -> SegmentEvaluationResult:
         """Evaluate observed GPS speed against matched road geometry and weather."""
         if telemetry.er_id is not None:
             record = self._road_store.get_by_er_id(int(telemetry.er_id))
@@ -286,7 +426,17 @@ class SpeedApiService:
                     )
                 )
         upcoming.sort(key=lambda u: u.distance_m)
+        # Curves have a measured position, so only they count as the next hazard and its distance.
         next_hazard = upcoming[0] if upcoming else None
+        school = self._school_zone_ahead(
+            record,
+            total_len=total_len,
+            chainage_m=chainage_m,
+            forward=telemetry.direction == TravelDirection.FORWARD,
+            v_mps=v_mps,
+        )
+        if school is not None:
+            upcoming = sorted([*upcoming, school], key=lambda u: u.distance_m)
 
         # Determine compatibility status & voice alert code
         if weather_excess >= self._config.advisory_critical_excess_kmph:

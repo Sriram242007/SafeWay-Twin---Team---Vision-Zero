@@ -129,6 +129,10 @@ class RoadDataStore(ABC):
     ) -> dict[str, Any]:
         """Find nearest road segment to WGS84 (lat, lon) within metric radius (EPSG:32644)."""
 
+    def speed_gap_overview(self, *, limit: int = 10) -> dict[str, Any] | None:
+        """Spread of category design speed over curve advisory speed; ``None`` when a backend lacks it."""
+        return None
+
 
 class ParquetRoadDataStore(RoadDataStore):
     """Reusable in-memory-once repository over processed GeoParquet with fast spatial/score indices."""
@@ -234,6 +238,40 @@ class ParquetRoadDataStore(RoadDataStore):
         if pos is None:
             raise RoadNotFoundError(f"Road segment with ER_ID={er_id} was not found.")
         return self._geoms[pos]
+
+    def speed_gap_overview(self, *, limit: int = 10) -> dict[str, Any] | None:
+        df = self._repo._df
+        assert df is not None
+        gaps = df["speed_geometry_gap_kmph"].fillna(0.0)
+        edges = [(0.0, 10.0), (10.0, 20.0), (20.0, 30.0), (30.0, math.inf)]
+        bands = [
+            {
+                "label": f"Over {low:.0f} km/h" if math.isinf(high) else f"Up to {high:.0f} km/h"
+                if low == 0.0 else f"{low:.0f} to {high:.0f} km/h",
+                "segments": int(((gaps > low) & (gaps <= high)).sum()),
+            }
+            for low, high in edges
+        ]
+        # Equal gaps are common, so the riskier passport goes first.
+        worst = df.assign(_gap=gaps).sort_values(["_gap", "passport_risk_score"], ascending=False).head(limit)
+        return {
+            "segments_with_gap": int((gaps > 0).sum()),
+            "total_segments": len(df),
+            "bands": bands,
+            "largest": [
+                {
+                    "er_id": int(r["ER_ID"]),
+                    "road_name": _normalize_scalar(r["RoadName"]),
+                    "district_id": _normalize_scalar(r["district_id"]),
+                    "risk_tier": _normalize_risk_tier_value(r["risk_tier"]),
+                    "design_speed_kmph": float(r["design_speed_kmph"]),
+                    "advisory_speed_kmph": float(r["advisory_speed_kmph"]),
+                    "gap_kmph": float(r["_gap"]),
+                }
+                for _, r in worst.iterrows()
+                if r["_gap"] > 0
+            ],
+        }
 
     def build_road_geometry(self, record: dict[str, Any]) -> RoadGeometry:
         return build_road_geometry(

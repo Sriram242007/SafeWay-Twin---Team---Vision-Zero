@@ -7,6 +7,7 @@ import { DataTable, PageHeader, Panel, ViewToggle } from '../components/Layout.j
 import { TierGlyph } from '../components/Risk.jsx'
 import { AsyncBlock, Empty, ErrorState, Loading } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
+import { cleanDistrict, districtLabel, isDistrict } from '../lib/assessment.js'
 import { fmtINR, fmtInt, fmtNum, fmtPct } from '../lib/format.js'
 import { interventionMeta } from '../lib/interventions.js'
 
@@ -18,11 +19,11 @@ function Recommendations({ districtId }) {
   const [filter, setFilter] = useState('')
   const [expanded, setExpanded] = useState(false)
   const state = useApi(
-    (signal) => api.interventions({ district_id: districtId || undefined, limit: 50 }, { signal }),
+    (signal) => api.interventions({ district_id: isDistrict(districtId) ? districtId : undefined, limit: 50 }, { signal }),
     [districtId],
   )
   return (
-    <Panel className="lg:col-span-7" eyebrow="Passport recommendations" title={districtId ? `District ${districtId}` : 'All districts'} delay={80} bodyClass="p-3 sm:p-4">
+    <Panel className="lg:col-span-7" eyebrow="Passport recommendations" title={isDistrict(districtId) ? districtLabel(districtId) : 'All districts'} delay={80} bodyClass="p-3 sm:p-4">
       <AsyncBlock
         state={state}
         loadingLabel="Loading recommendations"
@@ -59,7 +60,7 @@ function Recommendations({ districtId }) {
                         </span>
                         <span className="num text-right font-mono">
                           <span className="block text-base font-semibold">{fmtNum(r.passport_risk_score)}</span>
-                          <span className="eyebrow block text-[9px]">score</span>
+                          <span className="eyebrow block">score</span>
                         </span>
                       </Link>
                     </li>
@@ -98,7 +99,7 @@ function BudgetForm({ districtId, onDistrict, onSubmit, busy }) {
           e.preventDefault()
           if (!valid) return
           onSubmit({
-            district_id: districtId ? Number(districtId) : undefined,
+            district_id: isDistrict(districtId) ? Number(districtId) : undefined,
             budget_inr: value,
             max_segments: Number(maxSegments),
             prioritize_school_zones: schools,
@@ -123,7 +124,7 @@ function BudgetForm({ districtId, onDistrict, onSubmit, busy }) {
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <span className="eyebrow mb-1 block">District ID</span>
-            <input className="field font-mono" inputMode="numeric" placeholder="All" value={districtId} onChange={(e) => onDistrict(e.target.value.replace(/\D/g, ''))} />
+            <input className="field font-mono" inputMode="numeric" placeholder="All" value={districtId} onChange={(e) => onDistrict(cleanDistrict(e.target.value))} />
           </label>
           <label className="block">
             <span className="eyebrow mb-1 block">Max segments</span>
@@ -131,13 +132,13 @@ function BudgetForm({ districtId, onDistrict, onSubmit, busy }) {
           </label>
         </div>
         <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-[#d4ff3a]" checked={schools} onChange={(e) => setSchools(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 accent-[#3ddc97]" checked={schools} onChange={(e) => setSchools(e.target.checked)} />
           Put school zones first
         </label>
         <button type="submit" className="btn-primary w-full" disabled={!valid || busy}>
           <Icon name="plan" size={16} /> {busy ? 'Optimising…' : 'Build the plan'}
         </button>
-        {!valid && budget ? <p className="text-xs text-risk-critical">Budget must be above zero and max segments between 1 and 1,000.</p> : null}
+        {!valid && budget ? <p className="text-xs text-danger">Budget must be above zero and max segments between 1 and 1,000.</p> : null}
       </form>
     </Panel>
   )
@@ -176,18 +177,18 @@ function PlanResult({ plan }) {
         </div>
         <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-seam bg-seam">
           <div className="bg-deck p-4">
-            <dt className="eyebrow text-[10px]">Segments treated</dt>
+            <dt className="eyebrow">Segments treated</dt>
             <dd className="mt-1 text-2xl font-semibold">{fmtInt(selected.length)}</dd>
           </div>
           {hasReduction ? (
             <div className="bg-deck p-4">
-              <dt className="eyebrow text-[10px]">Expected risk reduction</dt>
+              <dt className="eyebrow">Expected risk reduction</dt>
               <dd className="mt-1 text-2xl font-semibold">{fmtNum(plan.expected_risk_reduction_total)}</dd>
               <dd className="text-[11px] text-paint-3">passport score points, summed</dd>
             </div>
           ) : (
             <div className="bg-deck p-4">
-              <dt className="eyebrow text-[10px]">Deferred</dt>
+              <dt className="eyebrow">Deferred</dt>
               <dd className="mt-1 text-2xl font-semibold">{fmtInt(deferred)}</dd>
               <dd className="text-[11px] text-paint-3">candidates that did not fit</dd>
             </div>
@@ -276,7 +277,7 @@ export default function Planner() {
 
   return (
     <>
-      <PageHeader km="06" eyebrow="Budget-aware planning" title="Intervention Planner">
+      <PageHeader title="Intervention Planner">
         Start from the treatments each passport recommends, then give the optimiser a budget to see what to fund first.
       </PageHeader>
 

@@ -26,4 +26,6 @@ def get_health(container: ServiceContainer = Depends(get_container)) -> HealthRe
         pothole_model_loaded=container.vision_service.pothole_model_loaded,
         nighttime_detector_loaded=container.nighttime_service.is_available,
         visibility_engine_ready=True,
+        weather_model_loaded=container.vision_service.weather_classifier is not None,
+        day_night_model_loaded=container.risk_service.day_night_classifier is not None,
     )

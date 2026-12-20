@@ -7,6 +7,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 
 from backend.schemas.common import ErrorEnvelope
+from backend.schemas.observations import PhotoCheckResponse
 from backend.schemas.vision import NighttimeHazardAnalyzeResponse, VisionAnalyzeResponse
 from backend.services import ServiceContainer, get_container
 
@@ -80,4 +81,21 @@ async def authority_analyze_night_hazards(
         lon=lon,
         conf_threshold=conf_threshold,
         include_pothole=include_pothole,
+    )
+
+
+@router.post(
+    "/photo-check",
+    response_model=PhotoCheckResponse,
+    responses={400: {"model": ErrorEnvelope}, 404: {"model": ErrorEnvelope}, 413: {"model": ErrorEnvelope}},
+    summary="Run every vision model on one photo, with or without a road",
+    description="The driver photo check for officials. Counted as an authority photo in the visibility analytics.",
+)
+async def authority_photo_check(
+    file: UploadFile = File(..., description="Road image file (JPEG, PNG, or WebP)."),
+    er_id: Optional[int] = Form(default=None, gt=0),
+    container: ServiceContainer = Depends(get_container),
+) -> PhotoCheckResponse:
+    return container.photo_service.check(
+        image_bytes=await file.read(), content_type=file.content_type, source="authority", er_id=er_id
     )

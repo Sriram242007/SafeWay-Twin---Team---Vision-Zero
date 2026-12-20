@@ -9,7 +9,7 @@ from backend.config import Settings
 from backend.db.road_store import RoadDataStore
 from backend.errors import ApiServiceError
 from backend.schemas.vision import VisionAnalyzeResponse, VisionModelInfo
-from src.vision.pothole_detector import PotholeDetectorService
+from src.vision.pothole_detector import BoundingBoxDetection, PotholeDetectorService
 from src.vision.visibility_analyzer import VisibilityAnalysisResult, VisibilityAnalyzerService
 
 
@@ -66,6 +66,17 @@ class VisionApiService:
     @property
     def pothole_model_loaded(self) -> bool:
         return self._detector is not None
+
+    @property
+    def weather_classifier(self):
+        """The loaded ``VisibilityInferenceService``, or ``None`` when its model file is missing."""
+        return self._weather_classifier
+
+    def detect_potholes(self, image_bytes: bytes) -> list[BoundingBoxDetection]:
+        """Potholes only. Callers check ``pothole_model_loaded`` first."""
+        if self._detector is None:
+            raise RuntimeError(self._model_error or "Pothole model weights unavailable.")
+        return self._detector.detect_image(image_bytes).hazards
 
     def analyze(
         self,

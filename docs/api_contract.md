@@ -115,3 +115,30 @@ All authority endpoints require `role == "authority"`:
 - `POST /api/vision/analyze` — Multipart `file` (`JPEG`/`PNG`/`WebP`) + optional `er_id`, `lat`, `lon` -> `VisionAnalyzeResponse` (YOLOv8n/ONNX pothole detections + OpenCV/Random Forest visibility & weather analysis).
 - `GET /api/interventions` — Non-routine intervention candidates (`RoadListResponse`).
 - `POST /api/interventions/optimize` — `InterventionOptimizeRequest` (`district_id`, `budget_inr`, `max_segments`, `prioritize_school_zones`, `er_ids`, `allow_multiple_per_road`, `strategy`, `custom_costs`) -> `InterventionOptimizeResponse`.
+
+## Added for driver photo checks, analytics and the improvement tracker
+
+Errors use the same envelope as above. Full schemas: `backend/schemas/observations.py` and `/docs`.
+
+### `POST /api/speed/observe` (additions)
+Public. Optional request field `source`: `"gps"` or `"simulated"`. Only readings that carry it are stored (no coordinates).
+The response adds `reported_hazards[]`: `{hazard_type, distance_m, report_count, latest_reported_at, is_verified: false}`.
+
+### `POST /api/driver/photo-check` (public) and `POST /api/vision/photo-check` (official)
+Multipart `file` (JPEG, PNG or WebP, up to 10 MB) and optional `er_id`. The photo is not stored.
+Returns `er_id, image_width, image_height, potholes, road_users, weather, day_night, low_light`.
+Each model finding has `status: "checked" | "unavailable"`. A model that is not installed is `unavailable`, never "nothing found".
+
+### `GET /api/analytics/speed?source=gps|simulated&limit=` (official)
+`readings_by_source`, `min_readings_for_hotspot`, `hotspots[]`, and `design_gap` (from passports, not traffic).
+
+### `GET /api/analytics/visibility?limit=` (official)
+Photo counts by day/night, weather, visibility and brightness, plus `roads[]` and `recent[]`.
+
+### `/api/improvements` (official)
+- `GET /api/improvements?er_id=` lists tracked work.
+- `POST /api/improvements` `{er_id, category, note?, planned_cost_inr?}` returns 201.
+- `PATCH /api/improvements/{id}/status` `{status: "planned" | "in_progress" | "completed"}`, one step at a time.
+- `POST /api/improvements/{id}/photos` multipart `file`, `stage: "before" | "after"`.
+- `POST /api/improvements/{id}/verify` `{outcome: "worked" | "partly_worked" | "not_worked", note}`; needs completed work and an after photo.
+- `DELETE /api/improvements/{id}` returns 204, only for planned work.

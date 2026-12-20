@@ -1,18 +1,20 @@
+import { humanize } from './format.js'
+
 /**
  * Risk tiers as produced by the Road Safety Passport pipeline (low / medium / high / critical).
- * Colours passed the dataviz validator on the dark surface for all pairs (CVD and normal vision).
+ * Green, amber, orange and red, checked for separation on the panel colour for all pairs (CVD and normal vision).
  * Each tier also carries a road-sign shape and a line weight, so colour is never the only cue.
  */
 export const TIERS = ['low', 'medium', 'high', 'critical']
 
 export const TIER_META = {
-  low: { label: 'Low', color: '#4aa3df', weight: 2, shape: 'circle', order: 0 },
-  medium: { label: 'Medium', color: '#e0b43a', weight: 3, shape: 'triangle', order: 1 },
-  high: { label: 'High', color: '#e5701c', weight: 4, shape: 'diamond', order: 2 },
-  critical: { label: 'Critical', color: '#d8287a', weight: 6, shape: 'octagon', order: 3 },
+  low: { label: 'Low', color: '#2fb48c', weight: 2, shape: 'circle', order: 0 },
+  medium: { label: 'Medium', color: '#ffcf5c', weight: 3, shape: 'triangle', order: 1 },
+  high: { label: 'High', color: '#f07c2a', weight: 4, shape: 'diamond', order: 2 },
+  critical: { label: 'Critical', color: '#cf1f3f', weight: 6, shape: 'octagon', order: 3 },
 }
 
-export const UNKNOWN_TIER = { label: 'Unrated', color: '#767c73', weight: 2, shape: 'circle', order: -1 }
+export const UNKNOWN_TIER = { label: 'Unrated', color: '#8a9ab3', weight: 2, shape: 'circle', order: -1 }
 
 export const tierMeta = (tier) => TIER_META[String(tier || '').toLowerCase()] || UNKNOWN_TIER
 
@@ -35,6 +37,23 @@ export const HAZARD_LABEL = {
   SCHOOL_ZONE: 'School zone',
   LEGAL_SPEED_ZONE: 'Speed limit zone',
 }
+
+/** What a driver can report (Driver page) and what officials see. */
+export const REPORT_TYPES = [
+  ['pothole', 'Pothole'],
+  ['animal', 'Animals on road'],
+  ['pedestrian_crossing', 'Pedestrians crossing'],
+  ['faded_marking', 'Faded road marking'],
+  ['missing_sign', 'Missing or hidden sign'],
+  ['poor_lighting', 'Poor lighting'],
+  ['near_miss', 'Near miss / harsh braking'],
+  ['other', 'Other'],
+]
+export const reportLabel = (type) => REPORT_TYPES.find(([t]) => t === type)?.[1] || humanize(type)
+
+/** The same weather, after dark. */
+export const nightOf = (weather) =>
+  ({ day_clear: 'night', rainy: 'night_rainy', foggy: 'night_foggy' })[weather] || weather
 
 export const WEATHER_OPTIONS = [
   { value: 'day_clear', label: 'Clear day' },

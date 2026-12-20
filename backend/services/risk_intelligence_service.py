@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Literal, Optional
 
 from backend.config import Settings
@@ -25,6 +26,7 @@ from src.risk_engine import (
 from src.risk_engine.passport_service import _record_to_passport
 from src.speed.schemas import TelemetryPoint, TravelDirection, WeatherCondition as SpeedWeatherCondition
 
+logger = logging.getLogger(__name__)
 ALLOWED_MEDIA_TYPES = frozenset({"image/jpeg", "image/jpg", "image/png", "image/webp"})
 
 
@@ -72,7 +74,13 @@ class RiskIntelligenceApiService:
 
                 self._day_night_classifier = DayNightClassifierService(settings.day_night_model_path)
             except Exception:
+                logger.exception("Day/night classifier file exists but could not be loaded")
                 self._day_night_classifier = None
+
+    @property
+    def day_night_classifier(self):
+        """The loaded ``DayNightClassifierService``, or ``None`` when its model file is missing."""
+        return self._day_night_classifier
 
     def _build_engine(self, *, include_nighttime: bool = False) -> RiskIntelligenceEngine:
         """Build engine reusing already-loaded detector/classifier instances (no extra model loads)."""

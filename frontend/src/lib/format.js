@@ -32,6 +32,13 @@ export function humanize(key) {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
+/** "20 Dec, 09:15" in Indian time; empty for a value that is not a date. */
+export function fmtWhen(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(d)
+}
+
 export function fmtTime(date, opts = {}) {
   return new Intl.DateTimeFormat('en-IN', {
     hour: '2-digit',

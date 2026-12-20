@@ -32,3 +32,5 @@ class HealthResponse(BaseModel):
     pothole_model_loaded: bool
     nighttime_detector_loaded: bool = False
     visibility_engine_ready: bool = True
+    weather_model_loaded: bool = False
+    day_night_model_loaded: bool = False

@@ -11,8 +11,9 @@ Drivers have no account. Road authority officials sign in and send `Authorizatio
 |---|---|
 | `GET /api/health` | `GET /api/roads`, `/summary`, `/{er_id}`, `/{er_id}/risk` |
 | `POST /api/auth/login` | `GET /api/auth/me` |
-| `GET /api/driver/roads`, `/roads/{er_id}` | `GET /api/interventions`, `POST /api/interventions/optimize` |
-| `POST /api/speed/observe` | `POST /api/vision/analyze` |
+| `GET /api/driver/roads`, `/roads/{er_id}` | `GET /api/roads/{er_id}/assessment`, `POST .../assessment/image` |
+| `POST /api/driver/night-hazards/analyze` | `GET /api/interventions`, `POST /api/interventions/optimize` |
+| `POST /api/speed/observe` | `POST /api/vision/analyze`, `POST /api/vision/night-hazards` |
 | `POST /api/hazards` | `GET /api/hazards` |
 
 A missing or expired token gets `401 AUTH_REQUIRED` or `401 INVALID_TOKEN`; the UI then returns to sign-in.
@@ -45,29 +46,37 @@ FastAPI's default validation body (`{"detail": [...]}`) is also understood, as `
 
 ## Endpoints
 
-| Method | Path | Used by | Status in the repo today |
+All of these are live in `backend/`.
+
+| Method | Path | Used by | Notes |
 |---|---|---|---|
-| GET | `/api/health` | Sidebar status lamp | Data exists |
-| GET | `/api/roads/summary` | Dashboard, map filters | Data exists. **Not in the backend brief: please add** |
-| GET | `/api/roads` | Map, Dashboard watchlist, Driver quick picks | Data exists |
-| GET | `/api/roads/{er_id}` | Passport, Driver | Data exists |
-| GET | `/api/roads/{er_id}/risk` | Passport: contributing risks, confidence, evidence | Needs a factor breakdown |
-| POST | `/api/speed/observe` | Driver | `src/speed` exists; `route_warnings.py` missing |
-| POST | `/api/hazards` | Driver: report a hazard | Not built |
-| POST | `/api/vision/analyze` | AI Inspection | Pothole model missing |
-| GET | `/api/interventions` | Planner list | Data exists |
-| POST | `/api/interventions/optimize` | Planner budget plan | Needs costs and effects per treatment |
+| GET | `/api/health` | Sidebar status lamp, Dashboard model list | Says nothing about the ACDC day/night model |
+| GET | `/api/roads/summary` | Dashboard, map filters | |
+| GET | `/api/roads` | Map, Dashboard watchlist, Inspection quick picks | |
+| GET | `/api/roads/{er_id}` | Passport | Also takes a DRRP road code; codes can be shared, the first match is returned |
+| GET | `/api/roads/{er_id}/risk` | Passport: contributing risks, evidence | |
+| GET | `/api/roads/{er_id}/assessment` | Passport: risk right now, confidence, treatments | No photo |
+| POST | `/api/roads/{er_id}/assessment/image` | Passport and Inspection, with a photo | Runs the ACDC day/night model |
+| POST | `/api/speed/observe` | Driver | |
+| POST | `/api/hazards` | Driver: report a hazard | |
+| GET | `/api/hazards` | Dashboard and Passport: driver reports | Query `er_id`, `limit` (1–500); a bare list |
+| POST | `/api/vision/analyze` | Inspection: potholes and visibility | |
+| POST | `/api/vision/night-hazards` | Inspection: night hazards | |
+| POST | `/api/driver/night-hazards/analyze` | Driver: check a night photo | Same reply as the one above |
+| GET | `/api/interventions` | Planner list | |
+| POST | `/api/interventions/optimize` | Planner budget plan | |
 
 ### GET /api/health
 
 ```json
-{ "status": "ok", "service": "safeway-twin", "version": "0.1.0", "passports_loaded": 71049 }
+{ "status": "ok", "service": "safeway-twin", "version": "0.1.0", "passports_loaded": 71049,
+  "pothole_model_loaded": true, "nighttime_detector_loaded": true, "visibility_engine_ready": true }
 ```
 
 ### GET /api/roads/summary
 
 Network-wide counts, straight from `passport_split_summary.json` plus the filter lists.
-`visibility` is `null` until the visibility module exists; the Dashboard then says "Awaiting vision module".
+`visibility` is always `null` today and the Dashboard does not use it.
 
 ```json
 {
@@ -85,9 +94,6 @@ Network-wide counts, straight from `passport_split_summary.json` plus the filter
 ```
 
 (Zeros are placeholders for the shape; the real values come from the file.)
-
-When the visibility module exists, `visibility` can be
-`{ "segments_assessed": 0, "low_visibility_segments": 0, "by_condition": { "foggy": 0 } }`.
 
 ### GET /api/roads
 
@@ -137,6 +143,33 @@ Why the score is what it is. Every field is optional; the Passport shows what it
 
 `contributing_factors` may also be plain strings. `confidence` may be a bare number (0–1 or 0–100).
 Without `evidence`, the Passport lists which inputs the passport record itself has.
+
+### GET /api/roads/{er_id}/assessment and POST /api/roads/{er_id}/assessment/image
+
+Query (GET) or form fields (POST, with `file`), all optional: `observed_speed_kmph`, `chainage_m`, `direction`,
+`weather_class` + `weather_source`, `lighting_class` + `lighting_source`, `budget_inr`, and on the POST
+`include_nighttime`. An entered weather or light value wins over the model.
+
+Fields the UI reads: `road_segment`, `road_risk_score` (`score`, `risk_tier`, `components[]`,
+`historical_passport_risk_score`), `speed_risk_score`, `current_hazard_assessment`, `visibility_assessment`
+(`lighting`, `low_light_screening`, `opencv_indicators`), `weather_assessment`, `data_confidence`,
+`recommended_interventions`, `missing_evidence_actions`. A `null` score is shown as unknown, never as zero.
+
+Day or night, from the ACDC model, is `visibility_assessment.lighting`:
+
+- `status: "ml_predicted_unverified"` with `lighting_class` and `confidence`: shown as a model estimate.
+- `status: "unavailable"`, `source_type: "none"`: the model did not run. It needs
+  `models/visibility/day_night_classifier.joblib`, which is not in git (`*.joblib` is ignored). Add the file and
+  restart the backend; the UI needs no change.
+
+`include_nighttime` only works once the night detector is loaded, and the first call to
+`/api/vision/night-hazards` loads it. So `src/api/photoAssessment.js` calls that endpoint first.
+
+### POST /api/vision/night-hazards and POST /api/driver/night-hazards/analyze
+
+`multipart/form-data`: `file` and optional `lat`, `lon`, `er_id`. Replies with `detections[]` (same shape as
+`hazards[]` in `/api/vision/analyze`) and `image_condition` (`is_low_light_proxy`, `low_visibility_score`,
+`visibility_tier` and the image measurements). `503 NIGHTTIME_MODEL_UNAVAILABLE` when the weights are missing.
 
 ### POST /api/speed/observe
 
@@ -213,5 +246,31 @@ Same item shape as `/api/roads`, wrapped as `{ "total": 0, "items": [...] }`.
 }
 ```
 
-Until the team supplies a cost and an effect for each treatment, answer `501 OPTIMIZER_NOT_CONFIGURED`.
-The UI never invents these figures.
+Costs are planning figures, not quotes, and the UI says so. It never makes up a cost or an effect.
+
+## Added for driver photo checks, analytics and the improvement tracker
+
+Errors use the same envelope as above. Full schemas: `backend/schemas/observations.py` and `/docs`.
+
+### `POST /api/speed/observe` (additions)
+Public. Optional request field `source`: `"gps"` or `"simulated"`. Only readings that carry it are stored (no coordinates).
+The response adds `reported_hazards[]`: `{hazard_type, distance_m, report_count, latest_reported_at, is_verified: false}`.
+
+### `POST /api/driver/photo-check` (public) and `POST /api/vision/photo-check` (official)
+Multipart `file` (JPEG, PNG or WebP, up to 10 MB) and optional `er_id`. The photo is not stored.
+Returns `er_id, image_width, image_height, potholes, road_users, weather, day_night, low_light`.
+Each model finding has `status: "checked" | "unavailable"`. A model that is not installed is `unavailable`, never "nothing found".
+
+### `GET /api/analytics/speed?source=gps|simulated&limit=` (official)
+`readings_by_source`, `min_readings_for_hotspot`, `hotspots[]`, and `design_gap` (from passports, not traffic).
+
+### `GET /api/analytics/visibility?limit=` (official)
+Photo counts by day/night, weather, visibility and brightness, plus `roads[]` and `recent[]`.
+
+### `/api/improvements` (official)
+- `GET /api/improvements?er_id=` lists tracked work.
+- `POST /api/improvements` `{er_id, category, note?, planned_cost_inr?}` returns 201.
+- `PATCH /api/improvements/{id}/status` `{status: "planned" | "in_progress" | "completed"}`, one step at a time.
+- `POST /api/improvements/{id}/photos` multipart `file`, `stage: "before" | "after"`.
+- `POST /api/improvements/{id}/verify` `{outcome: "worked" | "partly_worked" | "not_worked", note}`; needs completed work and an after photo.
+- `DELETE /api/improvements/{id}` returns 204, only for planned work.

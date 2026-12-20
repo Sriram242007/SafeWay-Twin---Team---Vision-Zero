@@ -10,10 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import Settings, get_settings
 from backend.errors import register_exception_handlers
 from backend.routers import (
+    analytics_router,
     auth_router,
     driver_router,
     hazards_router,
     health_router,
+    improvements_router,
     interventions_router,
     risk_router,
     roads_router,
@@ -56,6 +58,8 @@ def create_app(
             {"name": "Vision & Visibility Intelligence", "description": "OpenCV visibility scoring and pothole inference."},
             {"name": "Intervention Optimizer", "description": "Budget-aware engineering intervention prioritization."},
             {"name": "Risk Intelligence Engine", "description": "Centralized, strictly separated multi-module risk assessments."},
+            {"name": "Observed Analytics", "description": "Speed and visibility readings the platform has actually recorded."},
+            {"name": "Improvement Verification", "description": "Planned treatments, before/after evidence and on-site verdicts."},
         ],
         lifespan=_lifespan,
     )
@@ -86,6 +90,8 @@ def create_app(
     app.include_router(risk_router, dependencies=official)
     app.include_router(vision_router, dependencies=official)
     app.include_router(interventions_router, dependencies=official)
+    app.include_router(analytics_router, dependencies=official)
+    app.include_router(improvements_router, dependencies=official)
 
     return app
 

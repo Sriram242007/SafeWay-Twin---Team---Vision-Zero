@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from pydantic import BaseModel
 
 from backend.schemas.common import ErrorEnvelope
+from backend.schemas.observations import PhotoCheckResponse
 from backend.schemas.vision import NighttimeHazardAnalyzeResponse
 from backend.services import ServiceContainer, get_container
 
@@ -94,4 +95,24 @@ async def driver_analyze_night_hazards(
         lat=lat,
         lon=lon,
         include_pothole=include_pothole,
+    )
+
+
+@router.post(
+    "/photo-check",
+    response_model=PhotoCheckResponse,
+    responses={400: {"model": ErrorEnvelope}, 404: {"model": ErrorEnvelope}, 413: {"model": ErrorEnvelope}},
+    summary="Run every vision model on one road photo (no sign-in)",
+    description=(
+        "Potholes, road users, weather, day/night and OpenCV low-light screening, each with its own status. "
+        "A missing model is reported as `unavailable`; no result is made up. The photo is not stored."
+    ),
+)
+async def driver_photo_check(
+    file: UploadFile = File(..., description="Road image file (JPEG, PNG, or WebP)."),
+    er_id: Optional[int] = Form(default=None, gt=0),
+    container: ServiceContainer = Depends(get_container),
+) -> PhotoCheckResponse:
+    return container.photo_service.check(
+        image_bytes=await file.read(), content_type=file.content_type, source="driver", er_id=er_id
     )

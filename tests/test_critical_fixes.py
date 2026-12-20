@@ -67,7 +67,8 @@ def test_parquet_store_metric_crs_snapping_150m() -> None:
 
 
 def test_driver_hazard_report_contract_and_docs() -> None:
-    driver_jsx = (PROJECT_ROOT / "frontend" / "src" / "pages" / "Driver.jsx").read_text(encoding="utf-8")
+    drive_dir = PROJECT_ROOT / "frontend" / "src" / "drive"
+    driver_jsx = "".join((drive_dir / name).read_text(encoding="utf-8") for name in ("DriveProvider.jsx", "DriveReport.jsx"))
     assert "report_id" in driver_jsx
     assert "setMatchedRoad(null)" in driver_jsx
     assert "report_id" in HazardReportResponse.model_fields

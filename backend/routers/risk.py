@@ -97,7 +97,7 @@ async def assess_road_with_image(
     container: ServiceContainer = Depends(get_container),
 ) -> CentralRiskAssessment:
     image_bytes = await file.read()
-    return container.risk_service.assess_with_image(
+    assessment = container.risk_service.assess_with_image(
         segment_id,
         image_bytes=image_bytes,
         content_type=file.content_type,
@@ -111,3 +111,5 @@ async def assess_road_with_image(
         budget_inr=budget_inr,
         include_nighttime=include_nighttime,
     )
+    container.photo_service.record_assessment(image_bytes, assessment)
+    return assessment

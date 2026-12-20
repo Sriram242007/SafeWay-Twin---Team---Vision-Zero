@@ -1,31 +1,37 @@
-/** Page furniture: kilometre-stone page markers, headers and panels. */
+import Icon from './Icon.jsx'
 
-/** Indian kilometre stone: white body with a coloured cap, showing the page number. */
-export function Milestone({ km, className = '' }) {
-  return (
-    <div className={`relative flex h-14 w-11 shrink-0 flex-col overflow-hidden rounded-t-[22px] rounded-b-[3px] ${className}`} aria-hidden="true">
-      <div className="h-5 bg-hivis" />
-      <div className="flex flex-1 flex-col items-center justify-center bg-paint text-asphalt">
-        <span className="font-mono text-[7px] leading-none tracking-widest">KM</span>
-        <span className="font-display text-lg font-extrabold leading-none">{km}</span>
-      </div>
-    </div>
-  )
-}
+/** Page furniture: headers, panels, readouts and tables. */
 
-export function PageHeader({ km, eyebrow, title, children, actions }) {
+export function PageHeader({ title, children, actions }) {
   return (
-    <header className="reveal flex flex-col gap-5 pb-6 md:flex-row md:items-end md:justify-between">
-      <div className="flex items-end gap-4">
-        <Milestone km={km} />
-        <div>
-          <p className="eyebrow">{eyebrow}</p>
-          <h1 className="display mt-1 text-4xl font-extrabold leading-[0.9] sm:text-5xl lg:text-6xl">{title}</h1>
-          {children ? <p className="mt-3 max-w-2xl text-sm text-paint-2 sm:text-base">{children}</p> : null}
-        </div>
+    <header className="reveal flex flex-col gap-4 pb-6 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h1 className="display text-4xl font-extrabold leading-tight sm:text-5xl">{title}</h1>
+        {children ? <p className="mt-2 max-w-2xl text-sm text-paint-2 sm:text-base">{children}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
+  )
+}
+
+/** One choice out of a few, shown side by side. options: [[value, label, icon?]] */
+export function Segmented({ value, onChange, options, label }) {
+  return (
+    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-[10px] border border-seam bg-night p-1" role="group" aria-label={label}>
+      {options.map(([v, text, icon]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={value === v}
+          onClick={() => onChange(v)}
+          className={`inline-flex items-center justify-center gap-2 rounded-[8px] px-3 py-2 text-sm font-semibold transition ${
+            value === v ? 'bg-paint text-night' : 'text-paint-2 hover:text-paint'
+          }`}
+        >
+          {icon ? <Icon name={icon} size={16} /> : null} {text}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -70,7 +76,7 @@ export function ViewToggle({ value, onChange }) {
           type="button"
           onClick={() => onChange(v)}
           aria-pressed={value === v}
-          className={`rounded-[6px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition ${
+          className={`rounded-[6px] px-2.5 py-1 text-xs capitalize transition ${
             value === v ? 'bg-seam text-paint' : 'text-paint-3 hover:text-paint'
           }`}
         >

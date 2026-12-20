@@ -1,5 +1,5 @@
 /**
- * SafeWay Twin API client.
+ * RoadGuard AI (SafeWay Twin) API client.
  *
  * Every call goes through `request`, which turns any failure into an ApiError with a
  * stable `code`, so pages can show one consistent error state. The backend's error
@@ -105,9 +105,9 @@ async function request(path, { method = 'GET', query, json, form, signal, timeou
   try {
     res = await fetch(buildUrl(path, query), { method, headers, body, signal: controller.signal })
   } catch (err) {
-    if (timedOut) throw new ApiError({ code: 'TIMEOUT', message: 'The SafeWay API took too long to answer.' })
+    if (timedOut) throw new ApiError({ code: 'TIMEOUT', message: 'The server took too long to answer.' })
     if (err?.name === 'AbortError') throw err
-    throw new ApiError({ code: 'NETWORK_ERROR', message: "Can't reach the SafeWay API. Check that the backend is running." })
+    throw new ApiError({ code: 'NETWORK_ERROR', message: "Can't reach the server. Check your connection and that the backend is running." })
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)
@@ -124,7 +124,11 @@ async function request(path, { method = 'GET', query, json, form, signal, timeou
     }
   }
   if (!res.ok) {
-    const error = toApiError(res.status, data)
+    // A gateway error with no API body means the dev server or proxy could not reach the backend.
+    const error =
+      [502, 504].includes(res.status) && !data?.error
+        ? new ApiError({ status: res.status, code: 'NETWORK_ERROR', message: "Can't reach the server. Check your connection and that the backend is running." })
+        : toApiError(res.status, data)
     if (error.code === 'INVALID_TOKEN' || error.code === 'AUTH_REQUIRED') session.clear()
     throw error
   }
@@ -132,6 +136,16 @@ async function request(path, { method = 'GET', query, json, form, signal, timeou
     throw new ApiError({ status: res.status, code: 'BAD_RESPONSE', message: 'The API answered with something that is not JSON.' })
   }
   return data
+}
+
+/** Multipart body for a photo plus its optional fields; empty fields are left out. */
+export function imageForm(file, fields = {}) {
+  const form = new FormData()
+  form.append('file', file)
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== null && value !== '') form.append(key, String(value))
+  }
+  return form
 }
 
 export const api = {
@@ -156,34 +170,36 @@ export const api = {
   observeSpeed: (telemetry, opts) => request('/api/speed/observe', { method: 'POST', json: telemetry, ...opts }),
   reportHazard: (report, opts) => request('/api/hazards', { method: 'POST', json: report, ...opts }),
 
-  analyzeImage: (file, meta = {}, opts) => {
-    const form = new FormData()
-    form.append('file', file)
-    for (const [k, v] of Object.entries(meta)) {
-      if (v !== undefined && v !== null && v !== '') form.append(k, String(v))
-    }
-    return request('/api/vision/analyze', { method: 'POST', form, timeoutMs: 60000, ...opts })
-  },
+  /** Reports from drivers, newest first. params: er_id, limit */
+  hazardReports: (params, opts) => request('/api/hazards', { query: params, ...opts }),
 
-  /** Authority AI Inspection: nighttime road-user & hazard detection. */
-  analyzeNightHazards: (file, meta = {}, opts) => {
-    const form = new FormData()
-    form.append('file', file)
-    for (const [k, v] of Object.entries(meta)) {
-      if (v !== undefined && v !== null && v !== '') form.append(k, String(v))
-    }
-    return request('/api/vision/night-hazards', { method: 'POST', form, timeoutMs: 60000, ...opts })
-  },
+  /**
+   * Risk Intelligence Engine: separate road, speed, hazard, visibility and weather scores.
+   * params: observed_speed_kmph, direction, chainage_m, weather_class, weather_source,
+   * lighting_class, lighting_source, budget_inr. Weather and lighting count only with a source.
+   */
+  roadAssessment: (id, params, opts) => request(`/api/roads/${encodeURIComponent(id)}/assessment`, { query: params, ...opts }),
 
-  /** Driver Access (public, no sign-in): nighttime road-user & hazard check. */
-  driverNightHazards: (file, meta = {}, opts) => {
-    const form = new FormData()
-    form.append('file', file)
-    for (const [k, v] of Object.entries(meta)) {
-      if (v !== undefined && v !== null && v !== '') form.append(k, String(v))
-    }
-    return request('/api/driver/night-hazards/analyze', { method: 'POST', form, timeoutMs: 60000, ...opts })
-  },
+  /** The same assessment plus one photo. Road, speed, hazard, visibility and weather stay separate. */
+  assessRoadImage: (id, file, fields, opts) =>
+    request(`/api/roads/${encodeURIComponent(id)}/assessment/image`, { method: 'POST', form: imageForm(file, fields), timeoutMs: 60000, ...opts }),
+
+  /** Every vision model on one photo, each with its own status. `who` is 'driver' (no sign-in) or 'vision' (officials). */
+  photoCheck: (who, file, meta, opts) =>
+    request(`/api/${who}/photo-check`, { method: 'POST', form: imageForm(file, meta), timeoutMs: 60000, ...opts }),
+
+  /** Officials: what has been observed. speedAnalytics params: source (gps | simulated), limit */
+  speedAnalytics: (params, opts) => request('/api/analytics/speed', { query: params, ...opts }),
+  visibilityAnalytics: (params, opts) => request('/api/analytics/visibility', { query: params, ...opts }),
+
+  /** Officials: planned work, its before/after evidence and the on-site verdict. */
+  improvements: (params, opts) => request('/api/improvements', { query: params, ...opts }),
+  createImprovement: (body, opts) => request('/api/improvements', { method: 'POST', json: body, ...opts }),
+  setImprovementStatus: (id, status, opts) => request(`/api/improvements/${id}/status`, { method: 'PATCH', json: { status }, ...opts }),
+  addImprovementPhoto: (id, stage, file, opts) =>
+    request(`/api/improvements/${id}/photos`, { method: 'POST', form: imageForm(file, { stage }), timeoutMs: 60000, ...opts }),
+  verifyImprovement: (id, body, opts) => request(`/api/improvements/${id}/verify`, { method: 'POST', json: body, ...opts }),
+  deleteImprovement: (id, opts) => request(`/api/improvements/${id}`, { method: 'DELETE', ...opts }),
 
   interventions: (params, opts) => request('/api/interventions', { query: params, ...opts }),
   optimizeInterventions: (body, opts) => request('/api/interventions/optimize', { method: 'POST', json: body, ...opts }),
