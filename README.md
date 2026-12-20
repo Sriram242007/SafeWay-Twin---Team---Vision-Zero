@@ -408,12 +408,8 @@ We are a team working towards improving road safety through data-driven intellig
 | Team Member | Role 
 |---|---|---|
 | Sriram S | Data pipeline and ML models
-<img width="367" height="106" alt="image" src="https://github.com/user-attachments/assets/6a2121c5-d41a-4f8f-a959-84dddedbc9fc" />
 | Sriram Sivakumar | Backend and ML models
-<img width="318" height="106" alt="image" src="https://github.com/user-attachments/assets/305e8945-6204-4730-8d42-90b9762e4444" />
 | Madhavan G  | Frontend, integration and access control
-<img width="498" height="106" alt="image" src="https://github.com/user-attachments/assets/ec00efc0-f156-4fdc-ae46-785ef009e287" />
-
 
 *Update the table with the actual team members, roles, and individual contributions.*
 
