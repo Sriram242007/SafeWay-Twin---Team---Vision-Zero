@@ -387,13 +387,12 @@ Explore the project through its demonstration and presentation materials.
 | Resource | Link |
 |---|---|
 | GitHub Repository | [SafeWay Twin – Source Code](https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero) |
-| Project Demonstration | [Add Demo Video Link](YOUR_DEMO_VIDEO_LINK) |
-| Pitch Presentation | [Add Pitch Deck Link](YOUR_PITCH_DECK_LINK) |
+| Project Demonstration | [Add Demo Video Link](https://drive.google.com/file/d/1L25Qd54YoP-_XXNFDR4d0QnjRsO6P2lD/view?usp=sharing) |
 | Architecture Documentation | [Architecture Overview](docs/architecture.md) |
 | API Documentation | [REST API Contract](docs/api_contract.md) |
 | Data Pipeline | [Data Pipeline Documentation](docs/data_pipeline.md) |
 
-*Replace the demo and pitch placeholders with the actual publicly accessible links before submission.*
+
 
 ---
 
@@ -403,17 +402,15 @@ Explore the project through its demonstration and presentation materials.
 
 We are a team working towards improving road safety through data-driven intelligence, geospatial analytics, computer vision, and engineering-based interventions.
 
-### Team Members and Contributions
+### Team Members and Roles : 
 
-| Team Member | Role 
-|---|---|---|
-| Sriram S | Data pipeline and ML models
-| Sriram Sivakumar | Backend and ML models
-| Madhavan G  | Frontend, integration and access control
+ Team Member - Role 
+ Sriram S - Data pipeline and ML models
 
-*Update the table with the actual team members, roles, and individual contributions.*
+ Sriram Sivakumar - Backend and ML models
 
----
+ Madhavan G  - Frontend, integration and access control
+
 
 ## 📚 Additional Documentation
 
