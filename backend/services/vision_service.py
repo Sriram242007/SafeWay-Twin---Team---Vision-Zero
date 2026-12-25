@@ -148,8 +148,8 @@ class VisionApiService:
         det = self._detector.detect_image(image_bytes)
         return VisionAnalyzeResponse(
             model=VisionModelInfo(
-                name="yolov8n-pothole",
-                version="1",
+                name="yolov12n-pothole",
+                version="2",
                 format=det.model_format,
             ),
             pothole_count=det.pothole_count,

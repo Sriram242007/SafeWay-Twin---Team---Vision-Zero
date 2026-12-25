@@ -68,6 +68,10 @@ class Settings(BaseModel):
     )
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
 
+    # Off while the prototype is being judged: every page opens without an account.
+    # Turn it on before putting the app on a public server.
+    require_login: bool = Field(default=False)
+
     # Road authority sign-in. Without a secret a random one is made at start-up,
     # which signs everyone out whenever the server restarts.
     auth_secret: str | None = Field(default=None)
@@ -135,6 +139,7 @@ def build_settings_from_env() -> Settings:
             PROJECT_ROOT / "data" / "processed" / "morth" / "morth_risk_priors.json",
         ),
         max_upload_bytes=int(os.getenv("SAFEWAY_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024))),
+        require_login=os.getenv("SAFEWAY_REQUIRE_LOGIN", "false").strip().lower() in {"1", "true", "yes"},
         auth_secret=os.getenv("SAFEWAY_AUTH_SECRET") or None,
         auth_token_minutes=int(os.getenv("SAFEWAY_AUTH_TOKEN_MINUTES", "480")),
         cors_origins=_split_csv(cors_raw),

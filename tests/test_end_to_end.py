@@ -29,7 +29,7 @@ MISSING_ROAD = 999999999
 @pytest.fixture(scope="module")
 def container(tmp_path_factory: pytest.TempPathFactory) -> ServiceContainer:
     tmp: Path = tmp_path_factory.mktemp("e2e_runtime")
-    return build_service_container(Settings(sqlite_db_path=tmp / "e2e.db"))
+    return build_service_container(Settings(require_login=True, sqlite_db_path=tmp / "e2e.db"))
 
 
 @pytest.fixture(scope="module")

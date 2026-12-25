@@ -165,6 +165,7 @@ function ModelNotes() {
             <span>
               <span className="block font-semibold">{m.name}</span>
               <span className="block text-sm text-paint-2">{m.metricLabel}</span>
+              <span className="block text-xs text-paint-3">{m.caution}</span>
             </span>
           </li>
         ))}

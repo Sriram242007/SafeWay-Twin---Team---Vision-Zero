@@ -387,7 +387,7 @@ class NighttimeHazardDetectorService:
         ]
         if run_pothole and self._pothole_detector is not None:
             notes.append(
-                "Secondary pothole detector ran as an unvalidated nighttime pass (trained on BharatPotHole baseline)."
+                "Secondary pothole detector ran as an unvalidated nighttime pass (not tested on night photos)."
             )
 
         return NighttimeHazardDetectionResult(

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import secrets
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.config import Settings
+from backend.config import Settings, build_settings_from_env
 from backend.main import create_app
 from backend.security import AUTHORITY_ROLE, create_token, decode_token, hash_password, verify_password
 from backend.services import ServiceContainer, build_service_container
@@ -20,7 +21,12 @@ PASSWORD = secrets.token_urlsafe(16)
 def container(tmp_path_factory: pytest.TempPathFactory) -> ServiceContainer:
     tmp: Path = tmp_path_factory.mktemp("auth_runtime")
     built = build_service_container(
-        Settings(sqlite_db_path=tmp / "auth.db", vision_onnx_path=tmp / "no.onnx", vision_pt_path=tmp / "no.pt")
+        Settings(
+            require_login=True,
+            sqlite_db_path=tmp / "auth.db",
+            vision_onnx_path=tmp / "no.onnx",
+            vision_pt_path=tmp / "no.pt",
+        )
     )
     built.user_store.create("official", hash_password(PASSWORD), AUTHORITY_ROLE)
     return built
@@ -54,6 +60,24 @@ def test_official_routes_reject_anonymous_callers(client: TestClient, method: st
     res = client.request(method, path)
     assert res.status_code == 401
     assert res.json()["error"]["code"] == "AUTH_REQUIRED"
+
+
+def test_everything_opens_without_an_account_when_login_is_off(container: ServiceContainer) -> None:
+    settings = container.settings.model_copy(update={"require_login": False})
+    with TestClient(create_app(settings, container=replace(container, settings=settings))) as guest:
+        assert guest.get("/api/roads/summary").status_code == 200
+        assert guest.get("/api/hazards").status_code == 200
+        # A token left over from an earlier session must not lock the visitor out.
+        me = guest.get("/api/auth/me", headers={"Authorization": "Bearer stale"})
+        assert me.json() == {"username": "guest", "role": "authority"}
+
+
+@pytest.mark.parametrize("value,expected", [(None, False), ("false", False), ("true", True), ("1", True)])
+def test_login_switch_is_read_from_the_environment(monkeypatch: pytest.MonkeyPatch, value, expected) -> None:
+    monkeypatch.delenv("SAFEWAY_REQUIRE_LOGIN", raising=False)
+    if value is not None:
+        monkeypatch.setenv("SAFEWAY_REQUIRE_LOGIN", value)
+    assert build_settings_from_env().require_login is expected
 
 
 def test_driver_needs_no_account(client: TestClient) -> None:

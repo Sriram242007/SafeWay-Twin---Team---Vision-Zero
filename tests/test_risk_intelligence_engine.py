@@ -600,6 +600,7 @@ def test_engine_end_to_end_with_real_passport_segment() -> None:
 
 def test_backend_risk_intelligence_endpoints(tmp_path) -> None:
     settings = Settings(
+        require_login=True,
         sqlite_db_path=tmp_path / "risk_test.db",
         vision_onnx_path=tmp_path / "missing.onnx",
         vision_pt_path=tmp_path / "missing.pt",

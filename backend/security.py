@@ -19,6 +19,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from backend.errors import ApiServiceError
 
 AUTHORITY_ROLE = "authority"
+GUEST_USERNAME = "guest"
 
 _SCRYPT_N = 2**14
 _SCRYPT_R = 8
@@ -107,14 +108,19 @@ def require_authority(
     request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer),
 ) -> dict[str, str]:
-    """FastAPI dependency: allow only a signed-in road authority official."""
+    """FastAPI dependency: allow only a signed-in road authority official.
+
+    With ``require_login`` off, every caller is treated as a guest official.
+    """
+    container = request.app.state.container
+    if not container.settings.require_login:
+        return {"username": GUEST_USERNAME, "role": AUTHORITY_ROLE}
     if credentials is None:
         raise ApiServiceError(
             status_code=status.HTTP_401_UNAUTHORIZED,
             code="AUTH_REQUIRED",
             message="Sign in as a road authority official to use this.",
         )
-    container = request.app.state.container
     claims = decode_token(credentials.credentials, container.auth_secret)
     user = container.user_store.get(claims["sub"]) if claims else None
     if user is None:

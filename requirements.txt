@@ -24,5 +24,8 @@ matplotlib==3.11.2
 pytest==9.2.0
 httpx2==2.18.1
 
-# Optional, only to run pothole detection once trained weights exist:
-# onnxruntime (for .onnx) or ultralytics (for .pt)
+# Vision models: potholes (.onnx) and people/vehicles (.pt)
+onnxruntime==1.32.0
+torch==2.16.0
+torchvision==0.29.2
+ultralytics==8.4.250

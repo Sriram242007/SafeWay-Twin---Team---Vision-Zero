@@ -22,7 +22,7 @@
 |---|---|
 | Road Safety Passport | Connected |
 | Speed-geometry intelligence and curve warnings | Connected |
-| YOLO pothole detector | Connected (low recall) |
+| YOLO pothole detector | Connected (YOLOv12n, low recall on Indian roads) |
 | Road-user (night hazard) detector | Connected |
 | Random Forest weather classifier | Connected |
 | Day/night classifier | Connected |

@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
-import { useAuth } from './auth/useAuth.js'
+import { REQUIRE_LOGIN, useAuth } from './auth/useAuth.js'
 import Shell from './components/Shell.jsx'
 import { Loading, Skeleton } from './components/States.jsx'
 import { PageHeader } from './components/Layout.jsx'
@@ -46,7 +46,7 @@ export default function App() {
     <Shell>
       <Suspense fallback={<Skeleton label="Loading page" />}>
         <Routes>
-          <Route path="login" element={<Login />} />
+          <Route path="login" element={REQUIRE_LOGIN ? <Login /> : <Navigate to="/" replace />} />
           <Route path="drive" element={<DriverLayout />}>
             <Route index element={<DriveHome />} />
             <Route path="live" element={<DriveLive />} />

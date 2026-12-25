@@ -2,7 +2,7 @@
 
 ## Model accuracy
 
-- The pothole model has very low recall (about 8% in its report) and found nothing on the demo image.
+- The pothole model (YOLOv12n, added 25 December) finds about 76% of potholes in its own validation photos. On 662 Indian dashcam photos it found only about 4%, so treat it as a hint.
 - The weather model was trained on daytime photos and classed a synthetic fog image as "Clear".
 - The road-user model misses many people and bicycles at night.
 - The day/night accuracy figure (99.08%) comes from European (ACDC) roads and is not tested on Indian roads.
@@ -28,4 +28,4 @@
 
 ## Left out on purpose
 
-- No new landing page. `/login` with its two choices remains the entry point.
+- Sign-in is switched off for judging (`SAFEWAY_REQUIRE_LOGIN=false`), so anyone who can open the app can use the official pages. Switch it on before hosting the app.

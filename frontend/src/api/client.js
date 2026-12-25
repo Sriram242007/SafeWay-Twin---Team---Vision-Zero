@@ -188,6 +188,13 @@ export const api = {
   photoCheck: (who, file, meta, opts) =>
     request(`/api/${who}/photo-check`, { method: 'POST', form: imageForm(file, meta), timeoutMs: 60000, ...opts }),
 
+  /** Potholes, weather and haze in one photo. Nothing is stored. */
+  analyzeImage: (file, meta, opts) =>
+    request('/api/vision/analyze', { method: 'POST', form: imageForm(file, meta), timeoutMs: 60000, ...opts }),
+  /** People, vehicles, animals and potholes in one night photo. */
+  analyzeNightHazards: (file, meta, opts) =>
+    request('/api/vision/night-hazards', { method: 'POST', form: imageForm(file, { ...meta, include_pothole: true }), timeoutMs: 60000, ...opts }),
+
   /** Officials: what has been observed. speedAnalytics params: source (gps | simulated), limit */
   speedAnalytics: (params, opts) => request('/api/analytics/speed', { query: params, ...opts }),
   visibilityAnalytics: (params, opts) => request('/api/analytics/visibility', { query: params, ...opts }),

@@ -2,7 +2,14 @@
 
 ---
 
-## 1. Pothole Detection Model (YOLOv8n)
+## 1. Pothole Detection Model
+
+### Live model (since 2026-12-25): YOLOv12n
+- **Files:** `models/pothole/pothole_detector.pt` (15,939,016 bytes) and `pothole_detector.onnx` (10,521,751 bytes; input `[1, 3, 640, 640]`, output `[1, 5, 8400]`). The backend loads the ONNX file.
+- **Validation (from the training record in the checkpoint):** precision `0.859`, recall `0.759`, mAP@50 `0.860`, mAP@50-95 `0.573`.
+- **Limits:** these are the training set's own validation photos (`Pothole.yolov8`, not in this repo). On 662 Indian dashcam photos (BharatPotHole raw test split, `conf=0.25`, `IoU=0.5`) it reached precision `0.241` and recall `0.043`; the earlier baseline got `0.731` and `0.050` on the same photos. It needs training on Indian road photos. It gave a false pothole on one of six ACDC night samples.
+
+Everything below describes the earlier YOLOv8n baseline, kept at `runs/pothole/yolov8n_baseline_e2_sz320/weights/best.pt`.
 
 ### Files & Architecture
 - **Config:** `src/vision/pothole_config.yaml` (`dataset=BharatPotHole`, `nc=1`, `names=["pothole"]`, `architecture=yolov8n`, `pretrained_weights=yolov8n.pt`, `device=cpu`, `seed=42`).

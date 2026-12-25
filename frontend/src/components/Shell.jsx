@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { api } from '../api/client.js'
-import { useAuth } from '../auth/useAuth.js'
+import { REQUIRE_LOGIN, useAuth } from '../auth/useAuth.js'
 import { fmtInt, fmtTime } from '../lib/format.js'
 import Icon from './Icon.jsx'
 import { DRIVER_NAV, OFFICIAL_NAV } from './nav.js'
@@ -204,7 +204,7 @@ function MobileNav({ driverSide }) {
 
 function Account({ compact = false }) {
   const { status, user, signOut } = useAuth()
-  if (status !== 'official') return null
+  if (!REQUIRE_LOGIN || status !== 'official') return null
   return (
     <span className="flex min-w-0 items-center justify-between gap-2">
       {compact ? null : <span className="truncate font-mono text-sm">{user.username}</span>}

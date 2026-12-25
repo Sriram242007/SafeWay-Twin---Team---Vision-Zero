@@ -136,7 +136,7 @@ class PhotoCheckService:
             logger.exception("Pothole detector failed on an uploaded photo")
             return DetectionFinding(status="unavailable", reason=FAILED)
         boxes = [
-            NighttimeHazardBox(**h.model_dump(), hazard_group="surface_defect", source_model="yolov8n-pothole")
+            NighttimeHazardBox(**h.model_dump(), hazard_group="surface_defect", source_model="yolov12n-pothole")
             for h in found
         ]
         return DetectionFinding(status="checked", count=len(boxes), detections=boxes)

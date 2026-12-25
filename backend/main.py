@@ -84,7 +84,7 @@ def create_app(
     app.include_router(speed_router)
     app.include_router(hazards_router)
 
-    # Road authority officials only.
+    # Road authority officials only (open to everyone while settings.require_login is off).
     official = [Depends(require_authority)]
     app.include_router(roads_router, dependencies=official)
     app.include_router(risk_router, dependencies=official)

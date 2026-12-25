@@ -33,11 +33,11 @@ export const MODELS = [
   {
     key: 'pothole',
     name: 'Potholes',
-    data: 'BharatPotHole, Indian roads',
-    metric: 0.0797,
-    metricLabel: 'of test potholes found',
-    caution: 'An early version that misses most potholes. Use it as a hint.',
-    source: 'reports/pothole/test_evaluation_report.json',
+    data: 'Pothole photo set, YOLOv12n',
+    metric: 0.75882,
+    metricLabel: 'of potholes found in its own validation photos',
+    caution: 'Found only 4% on 662 Indian dashcam photos. Use it as a hint.',
+    source: 'models/pothole/model_metadata.json',
   },
 ]
 

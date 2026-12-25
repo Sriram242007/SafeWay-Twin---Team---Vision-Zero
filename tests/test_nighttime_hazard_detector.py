@@ -103,6 +103,7 @@ def test_detector_cpu_inference_contract_and_pothole_preserved() -> None:
 
 def test_driver_and_authority_endpoints(tmp_path: Path) -> None:
     settings = Settings(
+        require_login=True,
         sqlite_db_path=tmp_path / "rt.db",
         nighttime_model_path=DEFAULT_PRETRAINED_YOLO_PATH,
         nighttime_imgsz=320,

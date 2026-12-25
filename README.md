@@ -161,13 +161,27 @@ Raw and processed datasets are excluded from Git because of their size and data-
 
 ## 🚀 4. Setup and Run
 
+### Quick Start (Windows)
+
+1. Install [Python 3.12 or newer](https://www.python.org/downloads) and [Node.js 22.12 or newer](https://nodejs.org).
+2. Clone or download this repository.
+3. Double-click **`start_safeway_twin.bat`**.
+
+The first run installs everything it needs and can take 5 to 10 minutes. After that it starts in under a minute and opens **http://localhost:5173**. No sign-in is needed: the Dashboard opens first, and **Driver** in the menu opens the driver side.
+
+The road data and trained models the website uses are included in the repository. An internet connection is needed for the map background.
+
+To switch official sign-in back on, copy `.env.example` to `.env`, set `SAFEWAY_REQUIRE_LOGIN=true` and restart both servers. Do this before hosting the app publicly.
+
+The steps below do the same by hand.
+
 ### Prerequisites
 
-- Python 3.14.x (documented development baseline: Python 3.14.3).
-- Node.js and npm.
+- Python 3.12 or newer (developed on Python 3.14).
+- Node.js 22.12 or newer, with npm.
 - Git.
 - Windows PowerShell, Linux, or macOS terminal.
-- Required local datasets for data-dependent operations.
+- The raw datasets, only for retraining models or running the dataset tests.
 
 ### Step 1: Clone the Repository
 
@@ -217,23 +231,15 @@ Use `.env.example` as the reference for local environment configuration.
 - Prepare the required raw and processed datasets locally.
 - Verify expected paths, dataset counts, and split policies.
 
-The `data/raw/` and `data/processed/` directories are Git-ignored and are not automatically downloaded when cloning the repository.
+The Road Safety Passport data the website needs is included in the repository. The raw and processed image datasets are not.
 
 ### Step 5: Start the Backend
 
-Navigate to the backend directory:
+From the repository root:
 
 ```bash
-cd backend
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
-
-Start the FastAPI application using its actual application entry point:
-
-```bash
-python -m uvicorn <module>:<app> --reload
-```
-
-Replace `<module>:<app>` with the actual FastAPI application module and instance defined in the backend source code.
 
 ### Step 6: Start the Frontend
 
@@ -255,7 +261,7 @@ Start the Vite development server:
 npm run dev
 ```
 
-The frontend development URL and backend API URL should be taken from the actual application configuration.
+Open http://localhost:5173. The website passes its API calls on to the backend on port 8000.
 
 ### Step 7: Run Data Integrity Tests
 
@@ -361,7 +367,7 @@ Model-level evaluation metrics should be reported only after running the corresp
 
 | Module | Metrics to Report | Current Reporting Status |
 |---|---|---|
-| Pothole Detection | Precision, Recall, mAP50, mAP50-95 | Add measured results |
+| Pothole Detection (YOLOv12n) | Precision, Recall, mAP50, mAP50-95 | 0.859, 0.759, 0.860, 0.573 on the training set's own validation photos. On 662 Indian dashcam photos (BharatPotHole): precision 0.241, recall 0.043. |
 | Visibility Assessment | Accuracy, Precision, Recall, F1-score | Add measured results |
 | Road Risk Assessment | Validation results and risk-category performance | Add measured results |
 | Speed–Geometry Intelligence | Speed-gap and incompatibility evaluation | Add measured results |

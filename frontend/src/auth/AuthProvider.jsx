@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../api/client.js'
-import { AuthContext } from './useAuth.js'
+import { AuthContext, REQUIRE_LOGIN } from './useAuth.js'
 import { session } from './session.js'
 
 const ANONYMOUS = { status: 'anonymous', user: null }
+const GUEST = { status: 'official', user: { username: 'guest', role: 'authority' } }
+const OPEN = { ...GUEST, signIn: async () => {}, signOut: () => {} }
 
+/** With sign-in switched off, everyone gets every page as a guest. */
 export default function AuthProvider({ children }) {
+  return REQUIRE_LOGIN ? <SignInProvider>{children}</SignInProvider> : <AuthContext.Provider value={OPEN}>{children}</AuthContext.Provider>
+}
+
+function SignInProvider({ children }) {
   const [state, setState] = useState(() => (session.token() ? { status: 'checking', user: null } : ANONYMOUS))
 
   useEffect(() => session.onClear(() => setState(ANONYMOUS)), [])
