@@ -94,7 +94,7 @@ export:
   dynamic: false
   imgsz: 320
   exported_onnx_path: "models/pothole/pothole_detector.onnx"
-  exported_pt_path: "models/pothole/pothole_detector.pt"
+  exported_pt_path: "models/best(3).pt"
   metadata_path: "models/pothole/model_metadata.json"
 
 inference:
