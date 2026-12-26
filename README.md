@@ -1,189 +1,190 @@
-# 🛣️ SafeWay Twin
-### Intelligent Road Safety Intelligence for Rural Roads & Highways
+#  BLACKSPOT ZERO
 
-SafeWay Twin is an AI-powered road safety intelligence platform developed under the SafeWay Twin – Team Vision Zero repository. It integrates road-network data, geometric risk analysis, vehicle-speed observations, visibility conditions, visual hazard detection, and infrastructure intervention planning into a modular decision-support system.
+### Preventing Fatal and Injury-Causing Road Crashes for All Road Users on High-Speed, Hazard-Prone Rural Roads and Highways
 
-**Technology:** Python · FastAPI · React · Computer Vision · Machine Learning · Geospatial Analytics
-
----
-
-## 📌 1. Theme and Problem Statement
-
-Road accidents remain a significant challenge, particularly across rural roads and highways where infrastructure limitations, poor visibility, unsafe road geometry, and delayed hazard identification contribute to road safety risks.
-
-Traditional road safety assessment approaches often rely on disconnected information sources, including:
-
-- Road inventories and geometric design information.
-- Posted speed limits and vehicle-speed observations.
-- Accident statistics and historical safety records.
-- Road surface conditions and infrastructure reports.
-- Visibility conditions during different weather and lighting situations.
-- Field observations and infrastructure maintenance records.
-
-These disconnected sources make it difficult to identify high-risk road segments, understand the contributing factors, and prioritize corrective infrastructure interventions.
-
-### The Problem
-
-There is a need for an integrated, data-driven road safety intelligence system that can evaluate road conditions, identify potential hazards, assess speed and geometric incompatibilities, and recommend practical infrastructure improvements.
-
-### Our Approach
-
-SafeWay Twin addresses this challenge through a unified road-segment-level intelligence platform that combines geospatial analysis, computer vision, machine learning, and engineering-based risk assessment.
-
-**Project Focus:** Rural roads and highways, with the current processed road-network baseline covering Tamil Nadu, India.
+**An AI-powered Rural Road Safety Intelligence, Dynamic Speed Management and Infrastructure Intervention Platform**
 
 ---
 
-## 🎯 2. Solution Overview
+## 1. Theme and Problem Statement
 
-SafeWay Twin is designed as a modular road safety intelligence platform that transforms disconnected road information into actionable safety insights.
+### Theme: Safer Speeds on Rural Roads and Highways
 
-Its central concept is the **Road Safety Passport** — an updatable digital profile for every road segment.
+Rural roads and highways in India face significant safety challenges due to inappropriate driving speeds, hazardous road geometry, inadequate infrastructure, insufficient warning signage, poor road maintenance and reduced nighttime visibility. Road sections containing sharp curves, steep gradients, narrow carriageways, insufficient shoulders, unsafe junctions, inadequate stopping sight distance and unprotected roadside obstacles become particularly dangerous when vehicles travel at high speeds. These risks are further increased by faded road markings, missing reflective signs, inadequate street lighting, fog, headlight glare and the unexpected presence of pedestrians and animals.
 
-Each passport combines road geometry, surrounding exposure, surface information, risk indicators, supporting evidence, and potential engineering interventions.
+Existing navigation, traffic monitoring and accident-reporting systems provide individual safety features, but there is a need for an integrated, affordable and data-driven platform that connects road design assessment, speed management, nighttime visibility analysis and preventive infrastructure planning.
 
-### Core Capabilities
+**The challenge is to develop a software-based intelligent road safety platform that digitally assesses rural road segments using geospatial road information, road geometry, speed patterns, historical accident records, environmental conditions and camera-based hazard detection. The platform should identify potentially unsafe road designs, evaluate whether vehicle speeds are appropriate for the road conditions, detect nighttime visibility deficiencies, generate advance driver warnings and recommend targeted, low-cost engineering and enforcement interventions.**
 
-| Module | Description | Key Outputs |
+The system should also provide an interactive risk-mapping and decision-support dashboard for road authorities to identify accident-prone segments, prioritize road design improvements, recommend appropriate speed-management measures, improve signage and lighting, and strategically allocate enforcement resources.
+
+**Our ultimate objective is to transform rural road safety from reactive accident management into proactive road-risk identification, intelligent speed control and data-driven infrastructure improvement, making high-speed rural roads and highways safer for every road user.**
+
+---
+
+## 2. Solution Overview
+
+### What is BLACKSPOT ZERO?
+
+BLACKSPOT ZERO is a standalone, software-based road safety intelligence platform that integrates geospatial analysis, machine learning, computer vision and engineering-based risk assessment to identify potentially dangerous rural road segments and support preventive safety interventions.
+
+Its central innovation is the **Road Safety Passport**, an updatable digital safety profile for individual road segments. Each passport combines road geometry, infrastructure conditions, speed-related indicators, surrounding road-user exposure, visibility information and supporting hazard evidence.
+
+Unlike conventional navigation or hazard-reporting applications that primarily communicate individual road events, BLACKSPOT ZERO connects road-risk identification with driver warnings, infrastructure intervention planning and follow-up verification.
+
+### Key Features and Innovations
+
+| Module | Description | Key Output |
 |---|---|---|
-| Road Safety Passport | Creates an updatable safety profile for individual road segments. | Risk tiers, road geometry, surface condition, exposure indicators and recommended interventions. |
-| Speed–Geometry Intelligence | Evaluates vehicle-speed compatibility with road curvature. | Minimum curve radius, advisory speed, observed speed and speed-gap indicators. |
-| Day–Night & Weather Visibility Assessment | Analyzes visual conditions associated with reduced road visibility. | Luminance, contrast, edge, colour and dark-channel features. |
-| Camera-Based Hazard Detection | Identifies road hazards and road users from visual inputs. | Pothole and road-user detections with visual evidence. |
-| Budget-Aware Intervention Planning | Helps prioritize engineering improvements under limited budgets. | Candidate treatments and intervention priorities. |
-| Closed-Loop Safety Verification | Supports follow-up assessment after corrective interventions. | Before-and-after field evidence and updated road safety information. |
+| Road Safety Passport | Creates a digital safety profile for individual road segments. | Segment-level risk scores, geometry and infrastructure deficiencies. |
+| Speed–Geometry Intelligence | Evaluates vehicle speed compatibility with road curvature and verified speed limits. | Advisory speed indicators, speed-gap analysis and advance warnings. |
+| Pothole and Road Damage Detection | Uses a trained YOLO-based computer vision model to identify road-surface damage. | Pothole detections, bounding boxes and confidence scores. |
+| Weather and Visibility Intelligence | Combines image-feature analysis, weather classification and low-light screening. | Weather classification and nighttime visibility indicators. |
+| Nighttime Screening | Uses OpenCV-based image analysis to assess low-light conditions. | Brightness, contrast, sharpness and low-visibility indicators. |
+| GPS-Based Driver Warnings | Identifies approaching hazardous road segments using GPS or route simulation. | Location-specific visual and voice warnings. |
+| Budget-Aware Intervention Optimizer | Prioritizes potential road-safety improvements under limited budgets. | Recommended engineering and enforcement interventions. |
+| Authority Decision-Support Dashboard | Provides road-risk mapping, analytics and inspection insights. | Prioritized road improvement and monitoring plans. |
+| Safety Verification | Records follow-up evidence after reported infrastructure improvements. | Before-and-after safety assessment records. |
 
 ### Target Users
 
+- Drivers and other road users.
 - Road safety authorities and government departments.
 - Highway and rural road maintenance agencies.
 - Infrastructure planners and civil engineering teams.
 - Road safety researchers and analysts.
-- Organizations involved in road infrastructure development.
 
-### Expected Impact
+### Expected Social Impact
 
-- Earlier identification of potentially hazardous road segments.
-- Better understanding of road geometry and speed incompatibilities.
-- Improved visibility and hazard assessment.
-- Evidence-based infrastructure intervention planning.
-- More systematic monitoring of road safety improvements.
+- Early identification of potentially dangerous rural road segments.
+- Better understanding of speed and road-geometry incompatibilities.
+- Improved identification of nighttime visibility deficiencies.
+- Faster identification of potholes and road-surface defects.
+- Better protection of pedestrians, cyclists and other vulnerable road users.
+- More effective allocation of limited road-safety improvement budgets.
+- Data-driven support for preventive road infrastructure planning.
 
 ---
 
-## ⚙️ 3. How It Works – System Architecture
+## 3. How It Works – System Architecture
 
-SafeWay Twin follows a modular architecture that connects road-network data, preprocessing pipelines, intelligence modules, backend services, and the frontend interface.
+BLACKSPOT ZERO follows a modular architecture connecting road-network information, preprocessing pipelines, machine learning, computer vision, backend services and user-facing applications.
 
 ### System Workflow
 
-1. **Data Collection:** Road-network information, geospatial attributes, visual datasets, weather-related images, and supporting safety information are gathered.
-2. **Data Preprocessing:** Raw inputs are audited, cleaned, transformed, and prepared for downstream analysis.
-3. **Geospatial Analysis:** Road segments are evaluated using geometric attributes, surrounding facilities, and exposure indicators.
-4. **Intelligence Processing:** Speed–geometry compatibility, visibility analysis, and camera-based hazard detection generate supporting safety indicators.
-5. **Risk Assessment:** Available evidence is combined to build road-segment-level safety information.
-6. **Intervention Planning:** Candidate engineering treatments are considered for prioritization under budget constraints.
-7. **Visualization and API Delivery:** The backend exposes application functionality, while the frontend provides an interface for accessing and interpreting road safety information.
-8. **Safety Verification:** Follow-up evidence can be used to update the road segment's safety profile after corrective interventions.
+1. **Data Collection:** Obtain road-network data, road infrastructure attributes, accident statistics, road imagery, weather information and supporting safety records.
 
-### Architecture Components
+2. **Data Preprocessing:** Audit, clean, deduplicate and transform datasets. Generate geospatial attributes, image features and model-ready annotations.
 
-| Component | Technology | Responsibility |
+3. **Road Safety Passport:** Divide road networks into identifiable segments and assess road geometry, carriageway conditions, surrounding infrastructure and road-user exposure.
+
+4. **Speed–Geometry Intelligence:** Evaluate road curvature, calculated advisory-speed indicators and available vehicle-speed observations to identify potential speed-related risks.
+
+5. **AI-Based Road Damage Detection:** Process uploaded road images using the trained YOLO model to identify potholes and visual road-surface defects.
+
+6. **Weather and Visibility Assessment:** Process images using the Random Forest weather classifier and OpenCV-based image-quality analysis. Identify nighttime and low-light indicators.
+
+7. **Risk Intelligence Engine:** Combine available road-design information, speed indicators, visibility assessments and detected hazards to generate explainable road-safety findings.
+
+8. **Intervention Optimization:** Recommend potential engineering, maintenance, signage and speed-management measures, prioritizing candidate interventions based on risk and available budget.
+
+9. **Application Delivery:** Present driver warnings and hazard information through Driver Access, while road authorities access detailed analytics and intervention recommendations through the Authority Dashboard.
+
+10. **Safety Verification:** Record follow-up inspection evidence to track whether identified road deficiencies have been addressed.
+
+### Architecture Overview
+
+```mermaid
+flowchart TD
+    A["Geospatial Road Data"] --> D["Data Processing and Feature Engineering"]
+    B["Accident and Safety Statistics"] --> D
+    C["Road Images and Weather Data"] --> D
+
+    D --> E["Road Safety Passport"]
+    D --> F["Computer Vision Models"]
+    D --> G["Weather and Nighttime Assessment"]
+
+    E --> H["RoadGuard Risk Intelligence Engine"]
+    F --> H
+    G --> H
+
+    I["GPS and Speed Observations"] --> H
+
+    H --> J["Budget-Aware Intervention Optimizer"]
+    H --> K["Driver Warning System"]
+
+    J --> L["Authority Dashboard"]
+    K --> M["Driver Application"]
+    L --> N["Infrastructure Improvement and Verification"]
+```
+
+### Technology Stack
+
+| Layer | Technologies | Responsibility |
 |---|---|---|
-| Data Processing | Python, Pandas, NumPy | Dataset auditing and preprocessing |
-| Geospatial Engine | GeoPandas, Shapely, PyProj | Road geometry and spatial operations |
-| Computer Vision | OpenCV, YOLO nano | Visual hazard and visibility analysis |
-| Risk Engine | Python, Scikit-learn | Risk indicators and evidence fusion |
-| Speed Intelligence | Python | Speed–geometry compatibility |
-| Backend | FastAPI, Pydantic | REST API and application services |
-| Frontend | React, Vite, Leaflet | User interface and geospatial visualization |
-| Testing | Pytest | Data integrity and software testing |
+| Programming | Python, JavaScript | Core application development |
+| Data Processing | Pandas, NumPy, PyArrow | Dataset preparation and analytics |
+| Geospatial Processing | GeoPandas, Shapely, PyProj | Road geometry and spatial analysis |
+| Computer Vision | OpenCV, Pillow | Image and visibility assessment |
+| Object Detection | YOLO | Pothole and road-hazard detection |
+| Machine Learning | Scikit-learn | Weather classification and risk intelligence |
+| Backend | FastAPI, Pydantic, Uvicorn | REST APIs and application services |
+| Frontend | React.js, Vite | Driver and authority interfaces |
+| Mapping | Leaflet, OpenStreetMap | Interactive road-risk visualization |
+| Testing | Pytest | Software and data-integrity testing |
+| Database | PostgreSQL, PostGIS (where configured) | Geospatial data storage |
 
 ### Speed–Geometry Intelligence
 
-For a horizontal curve, the engineering advisory-speed relationship used as the basis of the module is:
+For horizontal road curves, the module uses the engineering relationship:
 
-**V = √(127 × Rmin × (e + f))**
+\[
+V = \sqrt{127R(e+f)}
+\]
 
 Where:
 
-- **V:** Advisory speed in km/h.
-- **Rmin:** Minimum curve radius in metres.
-- **e:** Superelevation rate.
-- **f:** Side-friction factor.
+- \(V\) = Indicative advisory speed in km/h.
+- \(R\) = Horizontal curve radius in metres.
+- \(e\) = Superelevation rate.
+- \(f\) = Side-friction factor.
 
-The resulting speed is an engineering advisory indicator, not a substitute for an approved road design or field assessment. Coefficients and applicable standards must be validated for the relevant road context.
-
-### Repository Structure
-
-```text
-SafeWay-Twin---Team---Vision-Zero/
-│
-├── AGENTS.md
-├── README.md
-├── .env.example
-├── .gitignore
-├── requirements.txt
-├── yolov8n.pt
-│
-├── backend/
-├── frontend/
-│
-├── data/
-│   └── dataset_manifest.template.yaml
-│
-├── docs/
-│   ├── architecture.md
-│   ├── api_contract.md
-│   ├── data_pipeline.md
-│   └── developer_setup.md
-│
-├── models/
-├── reports/
-├── runs/
-│   └── pothole/
-│
-├── src/
-│   ├── preprocessing/
-│   ├── geospatial/
-│   ├── risk_engine/
-│   ├── vision/
-│   ├── speed/
-│   └── interventions/
-│
-└── tests/
-    └── test_preprocessed_splits.py
-```
-
-Raw and processed datasets are excluded from Git because of their size and data-management requirements.
+The calculated advisory speed is an engineering screening indicator and must be validated against applicable road-design standards and field conditions. It is not a substitute for an officially approved speed limit.
 
 ---
 
-## 🚀 4. Setup and Run
-
-### Quick Start (Windows)
-
-1. Install [Python 3.12 or newer](https://www.python.org/downloads) and [Node.js 22.12 or newer](https://nodejs.org).
-2. Clone or download this repository.
-3. Double-click **`start_safeway_twin.bat`**.
-
-The first run installs everything it needs and can take 5 to 10 minutes. After that it starts in under a minute and opens **http://localhost:5173**. No sign-in is needed: the Dashboard opens first, and **Driver** in the menu opens the driver side.
-
-The road data and trained models the website uses are included in the repository. An internet connection is needed for the map background.
-
-To switch official sign-in back on, copy `.env.example` to `.env`, set `SAFEWAY_REQUIRE_LOGIN=true` and restart both servers. Do this before hosting the app publicly.
-
-The steps below do the same by hand.
+## 4. Setup and Run
 
 ### Prerequisites
 
-- Python 3.12 or newer (developed on Python 3.14).
-- Node.js 22.12 or newer, with npm.
+- Python 3.12 or newer.
+- Node.js 22.12 or newer.
+- npm.
 - Git.
-- Windows PowerShell, Linux, or macOS terminal.
-- The raw datasets, only for retraining models or running the dataset tests.
+- Windows, Linux or macOS.
+- Internet connectivity for map backgrounds and external data services.
+- Locally available datasets and trained model files for data-dependent features.
 
-### Step 1: Clone the Repository
+A dedicated GPU is not mandatory for running the application and lightweight model inference. CPU-based execution is supported by the project components, subject to model configuration and performance.
+
+### Option A: Quick Start on Windows
+
+1. Clone or download the repository.
+2. Open the project folder.
+3. Double-click:
+
+   `start_safeway_twin.bat`
+
+4. Allow the launcher to configure dependencies and start the application.
+5. Open the frontend at:
+
+   `http://localhost:5173`
+
+The current launcher filename is retained from the original repository and can be renamed when the launcher is updated to the BLACKSPOT ZERO branding.
+
+### Option B: Manual Setup
+
+**Step 1 – Clone the repository**
 
 ```bash
 git clone https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero.git
@@ -191,49 +192,43 @@ git clone https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero.git
 cd SafeWay-Twin---Team---Vision-Zero
 ```
 
-### Step 2: Create a Python Virtual Environment
+**Step 2 – Create Python virtual environment**
 
-**Windows (PowerShell)**
+Windows PowerShell:
 
 ```powershell
 py -3.14 -m venv .venv
 
 .\.venv\Scripts\Activate.ps1
-
-python -m pip install --upgrade pip
 ```
 
-**Linux / macOS**
+Linux/macOS:
 
 ```bash
-python3.14 -m venv .venv
+python3 -m venv .venv
 
 source .venv/bin/activate
-
-python -m pip install --upgrade pip
 ```
 
-### Step 3: Install Backend Dependencies
+**Step 3 – Install Python dependencies**
 
-From the repository root:
+From the project root:
 
 ```bash
+python -m pip install --upgrade pip
+
 python -m pip install -r requirements.txt
 ```
 
-### Step 4: Configure Environment Variables and Datasets
+**Step 4 – Configure environment variables**
 
-Use `.env.example` as the reference for local environment configuration.
+Use `.env.example` as the reference.
 
-- Create the local `.env` file if required.
-- Keep credentials and API keys out of Git.
-- Review `data/dataset_manifest.template.yaml`.
-- Prepare the required raw and processed datasets locally.
-- Verify expected paths, dataset counts, and split policies.
+Create a local `.env` file when required.
 
-The Road Safety Passport data the website needs is included in the repository. The raw and processed image datasets are not.
+Keep all private credentials and API keys outside GitHub.
 
-### Step 5: Start the Backend
+**Step 5 – Start the backend**
 
 From the repository root:
 
@@ -241,232 +236,220 @@ From the repository root:
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-### Step 6: Start the Frontend
+**Step 6 – Start the frontend**
 
-Open another terminal and navigate to the frontend directory:
+Open another terminal:
 
 ```bash
 cd frontend
-```
 
-Install frontend dependencies:
-
-```bash
 npm install
-```
 
-Start the Vite development server:
-
-```bash
 npm run dev
 ```
 
-Open http://localhost:5173. The website passes its API calls on to the backend on port 8000.
+Open:
 
-### Step 7: Run Data Integrity Tests
+`http://localhost:5173`
+
+The frontend communicates with the FastAPI backend through its configured API connection.
+
+**Step 7 – Run tests**
 
 From the repository root:
 
 ```bash
-python -m pytest tests/test_preprocessed_splits.py -v
+python -m pytest -v
 ```
 
-Windows alternative:
+The data-dependent tests require the relevant processed datasets to be available locally.
 
-```powershell
-.venv\Scripts\python.exe -m pytest tests/test_preprocessed_splits.py -v
-```
+### Dataset Availability
 
-The test suite checks processed-dataset split assumptions. Data-dependent checks require the corresponding local processed outputs to be available and consistent with the dataset manifest.
+The repository does not necessarily contain the complete raw image datasets or all trained model binaries. Refer to the dataset manifest and model documentation for the required files and their expected locations.
 
 ---
 
-## 📂 5. Data and Components
+## 5. Data and Components
 
-SafeWay Twin uses multiple datasets and technology components to support its road safety intelligence modules.
+BLACKSPOT ZERO combines multiple road infrastructure, accident-statistics and computer-vision datasets.
 
 ### Dataset Overview
 
-| Dataset | Purpose | Processed Baseline |
+| Dataset | Purpose | Processed Information |
 |---|---|---|
-| Tamil Nadu Road Safety Passport | Road-segment-level safety profiles and geospatial analysis. | 71,049 road segments across 38 districts. |
-| BharatPotHole | Pothole detection and visual hazard analysis. | 6,988 unique images and 11,539 bounding boxes across 162 video sessions. |
-| IndiaScene365 Weather | Weather and visibility-related visual analysis. | 736 unique images and 25 engineered visibility features. |
-| MoRTH 2024 Priors | Supporting road safety statistics and calibration priors. | 6 cleaned tables and `morth_risk_priors.json`. |
+| PMGSY Tamil Nadu Road Data | Rural road infrastructure and Road Safety Passport generation. | Road attributes and geospatial records. |
+| HeiGIT Road Network | Road network enrichment and surface classification. | Tamil Nadu-filtered road attributes. |
+| HOTOSM | Habitation and road-user exposure analysis. | Mapped facilities and surrounding exposure indicators. |
+| BharatPotHole | Pothole and road-surface damage detection. | 6,988 unique images and 11,539 bounding boxes. |
+| IndiaScene365 | Weather and visibility feature analysis. | 736 unique images and engineered OpenCV features. |
+| ACDC RGB | Adverse-condition and nighttime image analysis. | RGB image data processed for lighting and visibility assessment. |
+| MoRTH Road Accidents in India 2024 | Accident statistics and supporting safety-risk context. | Cleaned statistical tables and risk-prior information. |
 
-### Dataset Split and Integrity Information
+### Dataset Split Summary
 
-| Dataset | Train | Validation | Test | Integrity Check |
-|---|---:|---:|---:|---|
-| Tamil Nadu Road Safety Passport | 50,786 | 9,709 | 10,554 | Zero district overlap |
-| BharatPotHole | 4,735 | 1,068 | 1,185 | Zero session and MD5 overlap |
-| IndiaScene365 Weather | 515 | 110 | 111 | Zero MD5 overlap |
+| Dataset | Training | Validation | Testing |
+|---|---:|---:|---:|
+| Tamil Nadu Road Safety Passport | 50,786 | 9,709 | 10,554 |
+| BharatPotHole | 4,735 | 1,068 | 1,185 |
+| IndiaScene365 | 515 | 110 | 111 |
 
-The dataset allocation follows an approximate 70% / 15% / 15% train, validation, and test distribution.
+The reported splits use grouped or duplicate-aware strategies to reduce data leakage:
 
-### Data Quality Controls
+- District-grouped splitting for road records.
+- Video-session grouping for pothole images.
+- Duplicate-image removal and split-integrity checks for visibility images.
 
-- Duplicate road identifiers are handled during preprocessing.
-- The final road passport baseline contains 71,049 unique segment records.
-- District-grouped splitting prevents geographic district overlap.
-- Pothole images are grouped by video session.
-- MD5 checks are applied to identify duplicate images.
-- Expected dataset paths, counts, coordinate reference systems, and split policies are documented in the dataset manifest.
+### Software and Hardware Components
 
-### Technology Stack
+| Component | Technology | Additional Hardware Cost |
+|---|---|---|
+| Road mapping | OpenStreetMap and Leaflet | No dedicated hardware |
+| Geospatial processing | GeoPandas and Shapely | No dedicated hardware |
+| Pothole detection | YOLO and OpenCV | No dedicated camera or GPU required for basic inference |
+| Weather classification | Scikit-learn | No dedicated hardware |
+| Nighttime screening | OpenCV | Smartphone or dashcam image input |
+| Backend | FastAPI | Runs on a standard computer |
+| Frontend | React.js | Runs in a web browser |
+| Database | PostgreSQL/PostGIS | Software-based |
 
-| Layer | Technologies |
-|---|---|
-| Programming | Python |
-| Data Processing | Pandas, NumPy, PyArrow |
-| Geospatial | GeoPandas, Shapely, PyProj |
-| Computer Vision | OpenCV, Pillow |
-| Machine Learning | Scikit-learn, YOLO nano |
-| Backend | FastAPI, Pydantic, Uvicorn |
-| Frontend | React, Vite, Leaflet |
-| Testing | Pytest |
-| Geographic Coordinates | EPSG:4326 |
-| Metric Calculations | EPSG:32644 |
+**Cost considerations:**
+
+- The prototype is designed to operate without dedicated roadside sensors, CCTV installations or an NVIDIA GPU.
+- Existing laptop and smartphone camera/GPS capabilities can support the prototype.
+- Cloud GPU training, hosting, external APIs and storage may incur additional charges.
+- Dataset access and reuse are subject to the respective dataset licenses and terms.
+
+### Dataset and Third-Party Attributions
+
+- PMGSY: Government of India rural road information.
+- HeiGIT: [https://heigit.org/](https://heigit.org/)
+- HOTOSM: [https://www.hotosm.org/](https://www.hotosm.org/)
+- BharatPotHole: [Dataset source](https://www.kaggle.com/datasets/surbhisaswatimohanty/bharatpothole)
+- IndiaScene365: Refer to the original dataset provider and its usage terms.
+- ACDC: [https://acdc.vision.ee.ethz.ch/](https://acdc.vision.ee.ethz.ch/)
+- MoRTH: [https://morth.gov.in/](https://morth.gov.in/)
+- OpenStreetMap: [https://www.openstreetmap.org/](https://www.openstreetmap.org/)
+
+Dataset licenses, attribution requirements and redistribution restrictions must be respected.
 
 ---
 
-## 📊 6. Results, Testing and Limitations
+## 6. Results, Testing and Limitations
 
 ### Dataset Preparation Results
 
-The current documented preprocessing baseline includes:
+The documented preprocessing pipeline established the following baseline:
 
-| Evaluation | Documented Result |
-|---|---|
-| Road segment records | 71,049 |
-| Road network coverage | 38 Tamil Nadu districts |
-| Unique pothole images | 6,988 |
+| Evaluation | Result |
+|---|---:|
+| Processed Tamil Nadu road segments | 71,049 |
+| District groups | 38 |
+| Unique BharatPotHole images | 6,988 |
 | Pothole bounding boxes | 11,539 |
-| Weather images | 736 |
-| Engineered visibility features | 25 |
-| Road passport district overlap | 0 |
-| Pothole session overlap | 0 |
-| Image MD5 overlap | 0 |
+| IndiaScene365 images | 736 |
+| Road Passport district overlap | 0 |
+| BharatPotHole video-session overlap | 0 |
+| Exact duplicate image overlap in processed splits | 0 |
 
-### Testing and Validation
+### Machine Learning Results
 
-The project includes dataset preparation and split-integrity checks to support reproducibility and reduce data leakage.
+The pothole detection model has been trained and integrated into the RoadGuard AI inference pipeline.
 
-Documented validation procedures include:
+The following results are recorded in the current model evaluation documentation and must be kept separate by evaluation dataset.
 
-1. Duplicate road identifier handling.
-2. District-based separation of road passport records.
-3. Video-session-based separation of pothole images.
-4. MD5-based duplicate-image verification.
-5. Dataset manifest consistency checks.
-6. Preprocessed dataset split-integrity testing.
+| Pothole model evaluation | Precision | Recall | mAP50 | mAP50–95 |
+|---|---:|---:|---:|---:|
+| YOLO in-domain validation | 85.9% | 75.9% | 86.0% | 57.3% |
+| Separate Indian dashcam evaluation (662 images) | 24.1% | 4.3% | Not reported | Not reported |
 
-### Model Evaluation
+The difference indicates that model performance varies across image sources and that further generalization and calibration are required before operational deployment.
 
-Model-level evaluation metrics should be reported only after running the corresponding evaluation pipelines.
+### Weather and Visibility Assessment
 
-| Module | Metrics to Report | Current Reporting Status |
-|---|---|---|
-| Pothole Detection (YOLOv12n) | Precision, Recall, mAP50, mAP50-95 | 0.859, 0.759, 0.860, 0.573 on the training set's own validation photos. On 662 Indian dashcam photos (BharatPotHole): precision 0.241, recall 0.043. |
-| Visibility Assessment | Accuracy, Precision, Recall, F1-score | Add measured results |
-| Road Risk Assessment | Validation results and risk-category performance | Add measured results |
-| Speed–Geometry Intelligence | Speed-gap and incompatibility evaluation | Add measured results |
-| Backend | API test results and response time | Add measured results |
+The project includes:
+
+- A trained Random Forest weather-classification model.
+- OpenCV-based image-quality and visibility feature extraction.
+- Day/night and low-light screening functionality.
+- ACDC RGB image processing for adverse-condition analysis.
+
+Nighttime screening outputs should be distinguished from independently validated nighttime object detection. Model metrics should be reported only from actual training and held-out evaluation reports.
+
+### Software Testing
+
+The project includes automated preprocessing, data-integrity and application tests.
+
+Latest recorded test results and complete end-to-end test results should be documented separately.
+
+| Test category | Reported status |
+|---|---|
+| Data preprocessing and split integrity | Verified |
+| YOLO training and inference | Implemented and evaluated |
+| Weather classification | Implemented and evaluated |
+| Nighttime screening | Implemented |
+| Backend API testing | Report measured results |
+| Frontend functionality | Report measured results |
+| Full end-to-end driver workflow | Report after execution |
+| Full authority workflow | Report after execution |
 
 ### Known Limitations
 
-- Dataset preparation results do not establish complete end-to-end field validation.
-- Road risk indicators require appropriate calibration and validation.
-- Weather and visibility predictions depend on the quality and coverage of visual inputs.
-- Camera-based hazard detection may be affected by lighting, image quality, and environmental conditions.
-- Engineering interventions require field verification and road-authority approval.
-- The MoRTH percentages are dataset-derived calibration priors and should not independently be interpreted as causal estimates.
+1. Risk scores represent screening and prioritization indicators, not certified accident probabilities.
+2. Road attributes such as carriageway width, shoulder condition and sight distance may require field verification.
+3. Model performance can vary with camera angle, image quality, road environment, lighting and weather.
+4. Nighttime screening using OpenCV is not equivalent to certified visibility measurement or infrared night vision.
+5. Speed–geometry calculations are advisory indicators and require appropriate engineering validation.
+6. Available aggregate accident statistics do not independently establish GPS-level accident predictions for individual road segments.
+7. Recommended infrastructure interventions require field assessment and approval by qualified road authorities.
+8. Further validation using local Indian nighttime road footage and independent road-condition observations is required.
 
-**Important:** SafeWay Twin is a modular research prototype. Model predictions and risk scores are decision-support evidence and require human review before being used for real infrastructure decisions.
+**BLACKSPOT ZERO is a research and decision-support prototype. Its outputs are intended to support early risk identification and human decision-making, not replace professional road-safety engineering assessments.**
 
 ---
 
-## 🎥 7. Demo and Pitch Links
+## 7. Demo and Pitch Links
 
-Explore the project through its demonstration and presentation materials.
+Explore the project through the source code, demonstration and presentation materials.
 
 | Resource | Link |
 |---|---|
-| GitHub Repository | [SafeWay Twin – Source Code](https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero) |
-| Project Demonstration | [Add Demo Video Link](https://drive.google.com/file/d/1L25Qd54YoP-_XXNFDR4d0QnjRsO6P2lD/view?usp=sharing) |
-| Architecture Documentation | [Architecture Overview](docs/architecture.md) |
-| API Documentation | [REST API Contract](docs/api_contract.md) |
+| GitHub Repository | [BLACKSPOT ZERO – Source Code](https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero) |
+| Live Demonstration | [Add Demo Video Link] |
+| Hackathon Presentation | [Add PPT / Pitch Deck Link] |
+| System Architecture | [Architecture Documentation](docs/architecture.md) |
+| API Documentation | [API Contract](docs/api_contract.md) |
 | Data Pipeline | [Data Pipeline Documentation](docs/data_pipeline.md) |
+| Developer Setup | [Developer Setup Guide](docs/developer_setup.md) |
 
-
+*Demo video and presentation links will be updated after final submission preparation.*
 
 ---
 
-## 👥 8. Team
+## 8. Team
 
-**Team Name:** Team Vision Zero
+### Team Name: Team Vision Zero
 
-We are a team working towards improving road safety through data-driven intelligence, geospatial analytics, computer vision, and engineering-based interventions.
+We are a three-member development team working towards safer rural roads and highways through geospatial intelligence, machine learning, computer vision and evidence-based infrastructure improvement.
 
-### Team Members and Roles : 
+### Team Members and Contributions
 
- Team Member - Role 
- Sriram S - Data pipeline and ML models
-
- Sriram Sivakumar - Backend and ML models
-
- Madhavan G  - Frontend, integration and access control
-
-
-## 📚 Additional Documentation
-
-For further technical details, refer to the following repository documents:
-
-| Document | Description |
+| Team Member | Responsibility |
 |---|---|
-| Architecture Overview | System architecture, data flow, module responsibilities, and design principles. |
-| Data Pipeline & Split Methodology | Source-data audits, preprocessing, feature engineering, and leakage controls. |
-| REST API Contract | API routes, request/response structures, coordinate conventions, and error formats. |
-| Developer Environment Setup | Python environment and dependency configuration. |
-| Dataset Manifest Template | Dataset inputs, expected outputs, split policies, and verification metadata. |
-| Agent Instructions | Repository-specific development and AI-agent guidelines. |
+| Sriram S | Data collection, preprocessing, geospatial analysis and machine learning. |
+| Sriram Sivakumar | Backend development, ML integration and risk intelligence. |
+| Madhavan G | Frontend development, user experience, application integration and access control. |
+
+Together, we developed BLACKSPOT ZERO with the goal of converting road-safety data into actionable insights for drivers and road authorities.
 
 ---
 
-## 🔐 Data, Reproducibility and Safety
+## Project Vision
 
-- Do not commit `.env` files, credentials, private datasets, or large generated artifacts.
-- Do not modify verified preprocessing outputs or pipelines without reviewing the project documentation.
-- Treat missing or unknown road attributes as unknown, not automatically safe.
-- Maintain stable road-segment identifiers during joins, filtering, and API operations.
-- Treat model predictions and risk scores as decision-support evidence.
-- Require appropriate validation and human review before operational infrastructure decisions.
-- Re-run data-quality and split-integrity checks whenever datasets or preprocessing pipelines change.
+**BLACKSPOT ZERO — Identify the Risk. Warn Before the Danger. Prioritize Safer Roads.**
 
-## 🤝 Contributions
-
-Contributions are welcome and should preserve the repository's modular architecture and documented data contracts.
-
-Before making changes:
-
-1. Read `AGENTS.md` and the relevant documentation under `docs/`.
-2. Verify existing schemas and actual files before assuming a dataset, model, or column exists.
-3. Keep raw data, processed datasets, credentials, and generated binaries out of Git unless explicitly approved.
-4. Add or update tests for modifications affecting data integrity, API contracts, or module behaviour.
-
-## 📄 License
-
-No license information is currently declared in this repository.
-
-A repository-level `LICENSE` file should be added before describing the project as open source or specifying reuse permissions.
+Our vision is to help build a road network where dangerous conditions are identified earlier, drivers are better informed and road authorities can make evidence-based safety improvements for every road user.
 
 ---
 
-<div align="center">
-
-### 🛣️ SafeWay Twin
-**Building Safer Roads Through Data, Geometry, Vision, and Evidence-Led Interventions.**
-
-**SafeWay Twin · Team Vision Zero**
-
-</div>
+*Developed by Team Vision Zero | Road Safety Hackathon*
