@@ -1,1 +1,1 @@
-"""SafeWay Twin FastAPI backend package."""
+"""Blackspot Zero FastAPI backend package."""

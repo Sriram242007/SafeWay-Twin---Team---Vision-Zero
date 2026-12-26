@@ -1,4 +1,4 @@
-# SafeWay Twin: known limitations (20 December 2026)
+# Blackspot Zero: known limitations (20 December 2026)
 
 ## Model accuracy
 

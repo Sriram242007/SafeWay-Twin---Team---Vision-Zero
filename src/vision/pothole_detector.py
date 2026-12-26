@@ -1,4 +1,4 @@
-"""CPU inference service for SafeWay Twin pothole detection (ONNX Runtime & PyTorch)."""
+"""CPU inference service for Blackspot Zero pothole detection (ONNX Runtime & PyTorch)."""
 
 from __future__ import annotations
 

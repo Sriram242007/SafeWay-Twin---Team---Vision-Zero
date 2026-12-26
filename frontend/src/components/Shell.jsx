@@ -4,6 +4,7 @@ import { api } from '../api/client.js'
 import { REQUIRE_LOGIN, useAuth } from '../auth/useAuth.js'
 import { fmtInt, fmtTime } from '../lib/format.js'
 import Icon from './Icon.jsx'
+import Logo from './Logo.jsx'
 import { DRIVER_NAV, OFFICIAL_NAV } from './nav.js'
 
 const DRIVER_ENTRY = { to: '/drive', km: '04', label: 'Driver', short: 'Drive', icon: 'drive' }
@@ -76,14 +77,10 @@ function StatusLamp({ health, compact = false }) {
 
 function Brand({ to }) {
   return (
-    <NavLink to={to} className="group flex items-center gap-3" aria-label="SafeWay Twin home">
-      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#14171c" stroke="#353b45" />
-        <path d="M10 29 14.6 3h2.8L22 29" fill="none" stroke="#353b45" strokeWidth="1.6" />
-        <path d="M16 6v4M16 14v4M16 22v4" stroke="#D4FF3A" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
+    <NavLink to={to} className="group flex items-center gap-3" aria-label="Blackspot Zero home">
+      <Logo size={42} />
       <span className="leading-none">
-        <span className="display block text-[22px] font-black tracking-[0.04em]">SafeWay Twin</span>
+        <span className="block whitespace-nowrap font-sans text-[21px] font-extrabold tracking-[-0.02em]">Blackspot <span className="text-hivis">Zero</span></span>
         <span className="eyebrow mt-1 block text-[9px] text-paint-3">Road safety command · TN</span>
       </span>
     </NavLink>

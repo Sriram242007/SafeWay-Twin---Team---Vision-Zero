@@ -1,4 +1,4 @@
-"""Module 2: Speed–Geometry Intelligence package for RoadGuard AI (SafeWay Twin)."""
+"""Module 2: Speed–Geometry Intelligence package for Blackspot Zero."""
 
 from .schemas import (
     AdvanceWarningEvent,

@@ -1,4 +1,4 @@
-"""Centralized SafeWay Twin Risk Intelligence Engine.
+"""Centralized Blackspot Zero Risk Intelligence Engine.
 
 Coordinates existing domain modules WITHOUT altering historical road risk or
 fabricating missing values:
@@ -314,7 +314,7 @@ class RiskIntelligenceEngine:
         ri = assessment.recommended_interventions
 
         lines = [
-            f"=== SafeWay Twin Risk Intelligence Engine | ER_ID={rs.ER_ID} ({rs.RoadName or 'UNNAMED'}) ===",
+            f"=== Blackspot Zero Risk Intelligence Engine | ER_ID={rs.ER_ID} ({rs.RoadName or 'UNNAMED'}) ===",
             f"1. road_risk_score           : {rr.score if rr.score is not None else 'N/A'} / 100 (tier={rr.risk_tier.value}, status={rr.status.value}, historical={rr.historical_passport_risk_score}, not_accident_prob={not rr.is_accident_probability})",
             f"2. speed_risk_score          : {sr.score if sr.score is not None else 'N/A'} / 100 (mode={sr.evaluation_mode.value}, compat={sr.compatibility_status}, static_mismatch={sr.static_mismatch_score})",
             f"3. current_hazard_assessment : {hz.status} (scope={hz.observation_scope.value}, pothole_count={hz.pothole_count}, detector={hz.pothole_detector_status}, hazard_score={hz.hazard_risk_score})",

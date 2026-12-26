@@ -207,7 +207,7 @@ def train_and_evaluate_day_night(
     report_out = Path(report_path)
     report_out.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# SafeWay Twin — Day/Night Classifier Evaluation Report",
+        "# Blackspot Zero — Day/Night Classifier Evaluation Report",
         "",
         f"**Timestamp (UTC):** `{timestamp}`  ",
         "**Dataset:** `ACDC (rgb_anon_trainvaltest)` (`1,992` train / `511` val / `2,496` test, `0` MD5 overlap, `0` scene-pair overlap)  ",

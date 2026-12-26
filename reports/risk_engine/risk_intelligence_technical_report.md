@@ -1,4 +1,4 @@
-# SafeWay Twin — Risk Intelligence Engine Technical Report
+# Blackspot Zero — Risk Intelligence Engine Technical Report
 
 **Date (UTC):** `2026-12-19`  
 **Engine Version:** `1.0.0`  
@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-The **SafeWay Twin Risk Intelligence Engine** is a centralized, framework-agnostic assessment service that integrates all existing SafeWay Twin modules into a single auditable output envelope while preserving strict separation across risk dimensions:
+The **Blackspot Zero Risk Intelligence Engine** is a centralized, framework-agnostic assessment service that integrates all existing Blackspot Zero modules into a single auditable output envelope while preserving strict separation across risk dimensions:
 
 1. `road_risk_score` — Static road-design risk derived exclusively from Road Safety Passport geometry, surface inventory, and VRU/school exposure.
 2. `speed_risk_score` — Dynamic speed–geometry compatibility and static design-vs-advisory mismatch risk.

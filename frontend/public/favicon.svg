@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0E1014"/>
-  <path d="M10 29 14.6 3h2.8L22 29" fill="none" stroke="#3a4049" stroke-width="2"/>
-  <path d="M16 6v4M16 14v4M16 22v4" stroke="#D4FF3A" stroke-width="2.4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Blackspot Zero</title>
+  <rect width="64" height="64" rx="13" fill="#0E1014"/>
+  <g transform="translate(0.00 0.00) scale(1.0)"><defs>
+    <clipPath id="fc"><path d="M30.56 60.28C25.16 53.08 10.7 41.6 10.7 25.2A21.3 22.3 0 0 1 53.3 25.2C53.3 41.6 38.84 53.08 33.44 60.28A1.8 1.8 0 0 1 30.56 60.28Z"/></clipPath>
+    <linearGradient id="fl" gradientUnits="userSpaceOnUse" x1="32" y1="17" x2="17" y2="50"><stop stop-color="#D0FA38"/><stop offset=".42" stop-color="#46D860"/><stop offset="1" stop-color="#0A8A55"/></linearGradient>
+    <linearGradient id="fr" gradientUnits="userSpaceOnUse" x1="32" y1="17" x2="32" y2="60"><stop stop-color="#D0FA38"/><stop offset=".3" stop-color="#DCFF52"/><stop offset="1" stop-color="#A2EB1B"/></linearGradient>
+    <mask id="fm" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0H64V64H0Z"/><path d="M46.6 25.2C46.6 36.4 37 42 28 60" fill="none" stroke="#000" stroke-width="17.4"/></mask>
+    <mask id="fd" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0H64V64H0Z"/><g fill="none"><path d="M17.75 22A14.6 15.6 0 0 1 46.6 25.2C46.6 36.4 37 42 28 60" stroke="#000" stroke-width="3.2" stroke-dasharray="6.4 5.4 6.4 5.4 6.4 5.4 6.4 5.4 6.4 5.4 6.4 5.4 6.4 99"/></g></mask>
+  </defs>
+  <g clip-path="url(#fc)" fill="none" stroke-width="13.4"><g mask="url(#fd)"><g mask="url(#fm)"><path fill="url(#fl)" stroke="none" d="M17.4 25.2C17.4 36.4 27 42 36 60L0 64V25.2Z"/><path stroke="url(#fl)" d="M34.92 9.92A14.6 15.6 0 0 0 17.4 25.2C17.4 36.4 27 42 36 60"/></g><path fill="url(#fr)" stroke="none" d="M46.6 25.2C46.6 36.4 37 42 28 60L64 64V25.2Z"/><path stroke="url(#fr)" d="M32 9.6A14.6 15.6 0 0 1 46.6 25.2C46.6 36.4 37 42 28 60"/></g></g></g>
 </svg>

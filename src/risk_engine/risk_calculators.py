@@ -1,4 +1,4 @@
-"""Pure calculation functions for the SafeWay Twin Risk Intelligence Engine.
+"""Pure calculation functions for the Blackspot Zero Risk Intelligence Engine.
 
 Every function in this module is deterministic, framework-agnostic, and enforces:
 1. Missing / unknown data returns ``None`` or ``"unknown"`` (never coerced to 0 / low risk).
@@ -1146,7 +1146,7 @@ def calculate_data_confidence(
     weather_assessment: WeatherAssessmentOutput,
     visibility_assessment: VisibilityAssessmentOutput,
 ) -> DataConfidenceOutput:
-    """Compute transparent confidence score across all 6 SafeWay Twin evidence streams.
+    """Compute transparent confidence score across all 6 Blackspot Zero evidence streams.
 
     Missing or unverified streams strictly reduce ``overall_score``.
     """

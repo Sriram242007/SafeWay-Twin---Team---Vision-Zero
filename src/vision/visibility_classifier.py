@@ -369,7 +369,7 @@ def train_and_evaluate_visibility(
     report_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     md_lines = [
-        "# SafeWay Twin — Visibility Intelligence Evaluation Report",
+        "# Blackspot Zero — Visibility Intelligence Evaluation Report",
         "",
         f"- **Selected Model:** `{best_name}` (selected on `val` macro-F1=`{best_val_f1:.4f}`)",
         f"- **Primary Dataset:** IndiaScene365 (`515` train / `110` val / `111` test, `0` MD5 overlap, verified `lighting=day`)",
@@ -396,7 +396,7 @@ def train_and_evaluate_visibility(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train and evaluate SafeWay Twin visibility classifier.")
+    parser = argparse.ArgumentParser(description="Train and evaluate Blackspot Zero visibility classifier.")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 

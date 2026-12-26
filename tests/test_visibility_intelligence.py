@@ -1,4 +1,4 @@
-"""Unit and integration tests for SafeWay Twin Visibility Intelligence."""
+"""Unit and integration tests for Blackspot Zero Visibility Intelligence."""
 
 from __future__ import annotations
 

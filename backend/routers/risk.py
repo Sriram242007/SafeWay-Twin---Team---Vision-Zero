@@ -1,4 +1,4 @@
-"""Centralized SafeWay Twin Risk Intelligence Engine router."""
+"""Centralized Blackspot Zero Risk Intelligence Engine router."""
 
 from __future__ import annotations
 

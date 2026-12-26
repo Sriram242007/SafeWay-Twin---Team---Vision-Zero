@@ -345,7 +345,7 @@ def _write_markdown_report(metrics: dict[str, Any], out_path: Path) -> None:
     cond = metrics["image_condition_summary"]
 
     lines = [
-        "# SafeWay Twin — Nighttime Hazard Detection Baseline Evaluation",
+        "# Blackspot Zero — Nighttime Hazard Detection Baseline Evaluation",
         "",
         f"**Timestamp (UTC):** `{metrics['timestamp_utc']}`  ",
         f"**Dataset:** `{ds['name']}` (`{ds['num_images_evaluated']}` images)  ",

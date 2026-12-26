@@ -1,4 +1,4 @@
-"""FastAPI application factory and uvicorn entrypoint for SafeWay Twin."""
+"""FastAPI application factory and uvicorn entrypoint for Blackspot Zero."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def create_app(
     *,
     container: ServiceContainer | None = None,
 ) -> FastAPI:
-    """Create and configure the SafeWay Twin FastAPI application."""
+    """Create and configure the Blackspot Zero FastAPI application."""
     resolved_settings = settings or get_settings()
 
     @asynccontextmanager

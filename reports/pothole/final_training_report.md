@@ -1,4 +1,4 @@
-# RoadGuard AI (SafeWay Twin) — Pothole Detection Improvement Report
+# Blackspot Zero — Pothole Detection Improvement Report
 
 **Date:** 2026-12-18  
 **Architecture:** YOLOv8n (`yolov8n.pt` COCO-pretrained)  

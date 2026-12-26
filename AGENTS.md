@@ -1,4 +1,4 @@
-# AGENTS.md — RoadGuard AI (SafeWay Twin Repository)
+# AGENTS.md — Blackspot Zero
 
 This file defines mandatory architectural, data-integrity, and engineering rules for all contributors and AI coding agents working in this repository.
 
@@ -6,7 +6,7 @@ This file defines mandatory architectural, data-integrity, and engineering rules
 
 ## 1. Repository Identity & Scope
 
-- **Project Name:** RoadGuard AI
+- **Project Name:** Blackspot Zero
 - **Repository Root:** `SafeWay Twin`
 - **Mission:** Proactive rural road and highway safety platform combining Road Safety Passports, Speed–Geometry Intelligence, Dynamic Day–Night Visibility & Hazard Vision, Budget-Aware Intervention Optimization, and Closed-Loop Safety Verification.
 

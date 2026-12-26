@@ -1,4 +1,4 @@
-# SafeWay Twin — Model & Vision Audit (`MODEL_STATUS.md`)
+# Blackspot Zero — Model & Vision Audit (`MODEL_STATUS.md`)
 
 ---
 

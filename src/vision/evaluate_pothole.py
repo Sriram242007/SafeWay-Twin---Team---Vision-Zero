@@ -1,4 +1,4 @@
-"""Evaluation script for SafeWay Twin pothole detector on the untouched test split."""
+"""Evaluation script for Blackspot Zero pothole detector on the untouched test split."""
 
 from __future__ import annotations
 
@@ -211,7 +211,7 @@ def evaluate_on_test_split(
     report_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     md_lines = [
-        "# SafeWay Twin — Pothole Detection Test Evaluation Report",
+        "# Blackspot Zero — Pothole Detection Test Evaluation Report",
         "",
         f"- **Dataset:** {ds_cfg['name']} ({ds_cfg['license']}) — untouched `test` split (`{split_stats['test_images']}` images, `{split_stats['test_sessions']}` video sessions, `0` session/MD5 overlap)",
         f"- **Model:** `{cfg['model']['architecture']}` ({cfg['model']['license']}), `imgsz={imgsz}`, `device=cpu`",
@@ -239,7 +239,7 @@ def evaluate_on_test_split(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Evaluate SafeWay Twin pothole detector on untouched test split.")
+    parser = argparse.ArgumentParser(description="Evaluate Blackspot Zero pothole detector on untouched test split.")
     parser.add_argument("--model", default=None, help="Optional path to .pt weights.")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH))
     parser.add_argument("--latency-samples", type=int, default=30)

@@ -1,4 +1,4 @@
-# SafeWay Twin — Visibility Intelligence Evaluation Report
+# Blackspot Zero — Visibility Intelligence Evaluation Report
 
 - **Selected Model:** `random_forest` (selected on `val` macro-F1=`1.0000`)
 - **Primary Dataset:** IndiaScene365 (`515` train / `110` val / `111` test, `0` MD5 overlap, verified `lighting=day`)

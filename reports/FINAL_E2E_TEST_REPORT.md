@@ -1,4 +1,4 @@
-# SafeWay Twin: final end-to-end test report
+# Blackspot Zero: final end-to-end test report
 
 Date: 20 December 2026. Base commit `cd60f9e` plus this work; updated after `6e12351` added the day/night model. Only tests that actually ran are listed.
 

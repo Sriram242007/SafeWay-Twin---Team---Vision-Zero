@@ -1,4 +1,4 @@
-# SafeWay Twin — Final Project Audit
+# Blackspot Zero — Final Project Audit
 
 **Audit Date:** 2026-12-17  
 **Scope:** Full-repository audit of ML models, nighttime/vision processing, FastAPI backend, domain modules (`src/`), React frontend, and configuration/hygiene.  
@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-SafeWay Twin has a working end-to-end skeleton across its FastAPI backend (`backend/`), React + Vite + Leaflet frontend (`frontend/`), and domain modules (`src/`). However, **4 CRITICAL** and **10 HIGH** issues currently block production/hackathon readiness:
+Blackspot Zero has a working end-to-end skeleton across its FastAPI backend (`backend/`), React + Vite + Leaflet frontend (`frontend/`), and domain modules (`src/`). However, **4 CRITICAL** and **10 HIGH** issues currently block production/hackathon readiness:
 
 - **Pothole detection is severely undertrained** (`mAP@50 = 0.0335`, `recall = 0.0797` after 2 CPU epochs).
 - **Backend vision service ignores the trained weather ML model** (`models/visibility/weather_classifier.joblib`) and instead runs a heuristic OpenCV analyzer (`VisibilityAnalyzerService`) that conflicts with IndiaScene365 distributions.

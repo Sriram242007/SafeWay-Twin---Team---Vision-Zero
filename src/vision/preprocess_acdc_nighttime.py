@@ -2,7 +2,7 @@
 
 Reuses ``src.vision.image_quality.extract_image_quality_features`` directly so all
 17 numeric fields (``orig_width``, ``orig_height``, and the 15 ``FEATURE_COLUMNS``)
-stay strictly consistent with the rest of SafeWay Twin.
+stay strictly consistent with the rest of Blackspot Zero.
 
 Strictly read-only with respect to the source ACDC archives and never overwrites
 existing ``data/processed/indiascene365_weather/`` outputs or trains any model.

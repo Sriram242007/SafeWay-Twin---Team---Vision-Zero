@@ -1,6 +1,6 @@
 # API the frontend expects
 
-The SafeWay Twin frontend calls these endpoints, served by `backend/` under `/api/...`. Note that the older
+The Blackspot Zero frontend calls these endpoints, served by `backend/` under `/api/...`. Note that the older
 `docs/api_contract.md` still describes `/api/v1/...` paths for most of them.
 
 ## Who can call what
@@ -69,7 +69,7 @@ All of these are live in `backend/`.
 ### GET /api/health
 
 ```json
-{ "status": "ok", "service": "safeway-twin", "version": "0.1.0", "passports_loaded": 71049,
+{ "status": "ok", "service": "blackspot-zero", "version": "0.1.0", "passports_loaded": 71049,
   "pothole_model_loaded": true, "nighttime_detector_loaded": true, "visibility_engine_ready": true }
 ```
 

@@ -1,4 +1,4 @@
-# SafeWay Twin — Standardized API Contract (`docs/API_CONTRACT.md`)
+# Blackspot Zero — Standardized API Contract (`docs/API_CONTRACT.md`)
 
 **Version:** `0.1.0`  
 **Base Prefix:** `/api`  
@@ -30,7 +30,7 @@ Returns service readiness and model availability.
   ```json
   {
     "status": "ok",
-    "service": "safeway-twin",
+    "service": "blackspot-zero",
     "version": "0.1.0",
     "environment": "development",
     "storage_backend": "parquet_sqlite",

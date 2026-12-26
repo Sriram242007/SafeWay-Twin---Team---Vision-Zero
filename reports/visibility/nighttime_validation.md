@@ -1,4 +1,4 @@
-# RoadGuard AI (SafeWay Twin) — Nighttime & Low-Light Screening Validation
+# Blackspot Zero — Nighttime & Low-Light Screening Validation
 
 **Date:** 2026-12-18  
 **ACDC Image Binaries:** Absent (`METADATA_ONLY_MISSING_IMAGES` — verified `0` ACDC image files in workspace)  

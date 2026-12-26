@@ -1,8 +1,8 @@
-# RoadGuard AI — System Architecture
+# Blackspot Zero — System Architecture
 
 ## 1. Architectural Overview
 
-**RoadGuard AI** (`SafeWay Twin`) uses a modular, domain-driven monorepo layout separating:
+**Blackspot Zero** uses a modular, domain-driven monorepo layout separating:
 1. **Offline Data & Feature Pipelines (`src/preprocessing/`)** — Already implemented and verified.
 2. **Core Domain Engines (`src/geospatial/`, `src/speed/`, `src/vision/`, `src/risk_engine/`, `src/interventions/`)** — Framework-agnostic Python packages (currently empty scaffolds awaiting next-phase implementation).
 3. **API Serving Layer (`backend/`)** — FastAPI + Pydantic service exposing endpoints defined in [api_contract.md](api_contract.md).

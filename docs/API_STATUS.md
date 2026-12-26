@@ -1,4 +1,4 @@
-# SafeWay Twin — API & Backend Audit (`API_STATUS.md`)
+# Blackspot Zero — API & Backend Audit (`API_STATUS.md`)
 
 ---
 
@@ -8,7 +8,7 @@ App factory: `backend/main.py` (`create_app`). Global error envelope (`ErrorEnve
 
 | Method | Path | Auth | Handler / Router | Status & Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public | `backend/routers/health.py` | Returns `HealthResponse` (`safeway-twin`, `0.1.0`, `storage_backend`, `pothole_model_loaded`, `visibility_engine_ready`). |
+| `GET` | `/api/health` | Public | `backend/routers/health.py` | Returns `HealthResponse` (`blackspot-zero`, `0.1.0`, `storage_backend`, `pothole_model_loaded`, `visibility_engine_ready`). |
 | `POST` | `/api/auth/login` | Public | `backend/routers/auth.py` | Returns `LoginResponse` (HMAC-SHA256 bearer token + `UserInfo`). |
 | `GET` | `/api/auth/me` | Authority | `backend/routers/auth.py` | Returns `UserInfo`. |
 | `GET` | `/api/driver/roads` | Public | `backend/routers/driver.py` | Returns `DriverRoadList` (critical-tier roads, `limit` 1..10). |

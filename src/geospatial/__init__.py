@@ -1,4 +1,4 @@
-"""Geospatial domain utilities and road dataset repositories for RoadGuard AI."""
+"""Geospatial domain utilities and road dataset repositories for Blackspot Zero."""
 
 from .geometry import DEFAULT_STORAGE_CRS, RoadGeometry, build_road_geometry, parse_geometry
 from .passport_repository import (

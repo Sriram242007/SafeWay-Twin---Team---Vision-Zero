@@ -1,4 +1,4 @@
-"""Environment-based configuration for the SafeWay Twin FastAPI backend."""
+"""Environment-based configuration for the Blackspot Zero FastAPI backend."""
 
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ def _resolve_project_path(raw: str | None, default: Path) -> Path:
 class Settings(BaseModel):
     """Runtime settings loaded from environment variables (with safe project defaults)."""
 
-    service_name: str = Field(default="safeway-twin")
-    app_title: str = Field(default="SafeWay Twin (RoadGuard AI) API")
+    service_name: str = Field(default="blackspot-zero")
+    app_title: str = Field(default="Blackspot Zero API")
     version: str = Field(default="0.1.0")
     environment: str = Field(default="development")
     host: str = Field(default="127.0.0.1")
@@ -93,7 +93,7 @@ def build_settings_from_env() -> Settings:
 
     cors_raw = os.getenv("SAFEWAY_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     return Settings(
-        service_name=os.getenv("SAFEWAY_SERVICE_NAME", "safeway-twin"),
+        service_name=os.getenv("SAFEWAY_SERVICE_NAME", "blackspot-zero"),
         version=os.getenv("SAFEWAY_VERSION", "0.1.0"),
         environment=os.getenv("SAFEWAY_ENV", "development"),
         host=os.getenv("SAFEWAY_HOST", "127.0.0.1"),

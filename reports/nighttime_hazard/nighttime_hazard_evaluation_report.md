@@ -1,4 +1,4 @@
-# SafeWay Twin — Nighttime Hazard Detection Baseline Evaluation
+# Blackspot Zero — Nighttime Hazard Detection Baseline Evaluation
 
 **Timestamp (UTC):** `2026-12-19T05:10:09.537051Z`  
 **Dataset:** `ACDC night/val (official geographical split)` (`106` images)  

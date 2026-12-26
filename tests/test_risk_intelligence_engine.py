@@ -1,4 +1,4 @@
-"""Unit and integration tests for the centralized SafeWay Twin Risk Intelligence Engine."""
+"""Unit and integration tests for the centralized Blackspot Zero Risk Intelligence Engine."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Module 1: Road Safety Passport domain package for RoadGuard AI."""
+"""Module 1: Road Safety Passport domain package for Blackspot Zero."""
 
 from .passport_explainer import (
     INTERVENTION_CATALOG,

@@ -1,5 +1,5 @@
 /**
- * SafeWay Twin API client.
+ * Blackspot Zero API client.
  *
  * Every call goes through `request`, which turns any failure into an ApiError with a
  * stable `code`, so pages can show one consistent error state. The backend's error

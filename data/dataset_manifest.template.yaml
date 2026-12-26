@@ -1,8 +1,8 @@
-# RoadGuard AI — Dataset Manifest Template
+# Blackspot Zero — Dataset Manifest Template
 # Copy to data/dataset_manifest.local.yaml (gitignored if desired) and verify paths/hashes locally.
 
 manifest_version: "1.0.0"
-project: "RoadGuard AI (SafeWay Twin)"
+project: "Blackspot Zero"
 random_seed: 42
 split_ratios:
   train: 0.70

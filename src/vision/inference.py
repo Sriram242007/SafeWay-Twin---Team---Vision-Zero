@@ -1,4 +1,4 @@
-"""CPU visibility inference service and road-segment integration for SafeWay Twin."""
+"""CPU visibility inference service and road-segment integration for Blackspot Zero."""
 
 from __future__ import annotations
 

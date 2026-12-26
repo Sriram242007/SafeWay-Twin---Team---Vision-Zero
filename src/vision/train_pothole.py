@@ -1,4 +1,4 @@
-"""Reproducible training and ONNX export script for SafeWay Twin pothole detection."""
+"""Reproducible training and ONNX export script for Blackspot Zero pothole detection."""
 
 from __future__ import annotations
 
@@ -188,7 +188,7 @@ def train_and_export(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train and export SafeWay Twin pothole detector.")
+    parser = argparse.ArgumentParser(description="Train and export Blackspot Zero pothole detector.")
     parser.add_argument(
         "--mode",
         choices=["dev", "baseline", "improved_cpu_320", "improved_cpu_640", "improved_gpu_640"],

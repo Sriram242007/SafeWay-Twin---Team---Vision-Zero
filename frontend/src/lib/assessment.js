@@ -307,7 +307,7 @@ export function tidyDetail(text) {
 /* ------------------------------------------------------------------ conditions form */
 
 export const EMPTY_CONDITIONS = { speed: '', weather: '', lighting: '', chainage: '', direction: 'forward', budget: '' }
-const ENTERED = 'Entered by an official in SafeWay Twin'
+const ENTERED = 'Entered by an official in Blackspot Zero'
 
 /** Form values -> API fields. Weather and lighting only count with a source, so one goes with each. */
 export function conditionFields(form) {

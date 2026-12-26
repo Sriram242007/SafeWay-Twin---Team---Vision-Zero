@@ -1,4 +1,4 @@
-# SafeWay Twin — Pothole Detection Test Evaluation Report
+# Blackspot Zero — Pothole Detection Test Evaluation Report
 
 - **Dataset:** BharatPotHole (CC BY 4.0) — untouched `test` split (`1185` images, `47` video sessions, `0` session/MD5 overlap)
 - **Model:** `yolov8n` (AGPL-3.0 (Ultralytics)), `imgsz=320`, `device=cpu`

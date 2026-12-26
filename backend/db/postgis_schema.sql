@@ -1,4 +1,4 @@
--- SafeWay Twin PostgreSQL + PostGIS Target Schema
+-- Blackspot Zero PostgreSQL + PostGIS Target Schema
 -- Spatial CRS: EPSG:4326 (WGS 84) for storage & API exchange; EPSG:32644 for metric analysis.
 
 CREATE EXTENSION IF NOT EXISTS postgis;

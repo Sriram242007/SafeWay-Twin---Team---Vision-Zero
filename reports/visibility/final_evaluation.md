@@ -1,4 +1,4 @@
-# RoadGuard AI (SafeWay Twin) — Weather & Visibility Final Evaluation
+# Blackspot Zero — Weather & Visibility Final Evaluation
 
 **Date:** 2026-12-18  
 **Dataset:** IndiaScene365 (MD5-deduplicated: `736` unique daytime images — `515` train / `110` val / `111` test, `0` MD5 overlap)  

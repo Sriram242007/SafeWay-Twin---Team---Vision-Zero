@@ -1,4 +1,4 @@
-"""Module 3: SafeWay Twin Pothole Detection & Visibility Intelligence package."""
+"""Module 3: Blackspot Zero Pothole Detection & Visibility Intelligence package."""
 
 from .image_quality import (
     FEATURE_COLUMNS,

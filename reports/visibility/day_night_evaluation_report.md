@@ -1,4 +1,4 @@
-# SafeWay Twin — Day/Night Classifier Evaluation Report
+# Blackspot Zero — Day/Night Classifier Evaluation Report
 
 **Timestamp (UTC):** `2026-12-19T16:30:34.649574Z`  
 **Dataset:** `ACDC (rgb_anon_trainvaltest)` (`1,992` train / `511` val / `2,496` test, `0` MD5 overlap, `0` scene-pair overlap)  

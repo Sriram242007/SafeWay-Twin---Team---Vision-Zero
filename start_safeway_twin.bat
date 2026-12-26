@@ -1,13 +1,13 @@
 @echo off
 setlocal
-title SafeWay Twin Launcher
+title Blackspot Zero Launcher
 cd /d "%~dp0"
 
 rem One click: installs what is missing (first run only), starts both servers, opens the website.
 
 echo.
-echo  SafeWay Twin
-echo  ------------
+echo  Blackspot Zero
+echo  --------------
 echo.
 
 rem --- 1. Node.js -----------------------------------------------------------
@@ -52,7 +52,7 @@ rem --- 4. Backend: start it, then wait until it answers -----------------------
 curl -s -f -o nul http://127.0.0.1:8000/api/health
 if not errorlevel 1 goto backend_ready
 echo  Starting the backend and loading 71,049 road sections...
-start "SafeWay Twin Backend" cmd /k ""%VENV%\Scripts\python.exe" -m uvicorn backend.main:app --host 127.0.0.1 --port 8000"
+start "Blackspot Zero Backend" cmd /k ""%VENV%\Scripts\python.exe" -m uvicorn backend.main:app --host 127.0.0.1 --port 8000"
 set /a TRIES=0
 
 :wait_backend
@@ -68,7 +68,7 @@ rem --- 5. Website: Vite opens the browser itself once it is ready -------------
 curl -s -f -o nul http://localhost:5173/
 if not errorlevel 1 goto already_open
 echo  Starting the website...
-start "SafeWay Twin Website" /d frontend cmd /k "npm run dev -- --open"
+start "Blackspot Zero Website" /d frontend cmd /k "npm run dev -- --open"
 goto running
 
 :already_open
@@ -76,7 +76,7 @@ start "" http://localhost:5173
 
 :running
 echo.
-echo  SafeWay Twin is running at http://localhost:5173
+echo  Blackspot Zero is running at http://localhost:5173
 echo  To stop it, close the Backend and Website windows.
 ping -n 6 127.0.0.1 >nul
 exit /b 0
@@ -91,7 +91,7 @@ echo  (tick "Add python.exe to PATH") and run this file again.
 goto stop
 
 :no_backend
-echo  The backend did not start. Read the message in the "SafeWay Twin Backend" window.
+echo  The backend did not start. Read the message in the "Blackspot Zero Backend" window.
 goto stop
 
 :failed

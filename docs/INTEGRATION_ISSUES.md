@@ -1,4 +1,4 @@
-# SafeWay Twin — Integration & Configuration Issues (`INTEGRATION_ISSUES.md`)
+# Blackspot Zero — Integration & Configuration Issues (`INTEGRATION_ISSUES.md`)
 
 ---
 

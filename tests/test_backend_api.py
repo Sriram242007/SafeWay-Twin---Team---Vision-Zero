@@ -1,4 +1,4 @@
-"""FastAPI integration and error-handling tests for the SafeWay Twin backend."""
+"""FastAPI integration and error-handling tests for the Blackspot Zero backend."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-# SafeWay Twin — Pothole Detection Model Configuration (Module 3: Vision)
+# Blackspot Zero — Pothole Detection Model Configuration (Module 3: Vision)
 
-project: "SafeWay Twin (RoadGuard AI)"
+project: "Blackspot Zero"
 module: "src/vision"
 task: "pothole_detection"
 random_seed: 42

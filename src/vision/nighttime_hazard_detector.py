@@ -1,4 +1,4 @@
-"""Nighttime Hazard Detection System for SafeWay Twin (CPU inference).
+"""Nighttime Hazard Detection System for Blackspot Zero (CPU inference).
 
 Uses pretrained COCO YOLOv8n (``yolov8n.pt``) for road-user, traffic-control, and
 animal/obstacle detection under nighttime conditions, combined with OpenCV

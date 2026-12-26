@@ -1,4 +1,4 @@
-"""Unit and integration tests for SafeWay Twin pothole detection (Module 3: Vision)."""
+"""Unit and integration tests for Blackspot Zero pothole detection (Module 3: Vision)."""
 
 from __future__ import annotations
 

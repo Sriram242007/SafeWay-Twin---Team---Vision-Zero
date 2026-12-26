@@ -1,4 +1,4 @@
-"""Pydantic v2 schemas for the Centralized SafeWay Twin Risk Intelligence Engine.
+"""Pydantic v2 schemas for the Centralized Blackspot Zero Risk Intelligence Engine.
 
 Design guarantees:
 - All scores are transparent engineering risk indices, NEVER accident probabilities.
@@ -429,7 +429,7 @@ class RecommendedInterventionsOutput(BaseModel):
 
 
 class CentralRiskAssessment(BaseModel):
-    """Complete, strictly separated output of the SafeWay Twin Risk Intelligence Engine."""
+    """Complete, strictly separated output of the Blackspot Zero Risk Intelligence Engine."""
 
     assessed_at_utc: str
     engine_version: str = "1.0.0"
@@ -449,7 +449,7 @@ class CentralRiskAssessment(BaseModel):
     is_accident_probability: Literal[False] = False
     historical_road_risk_modified: Literal[False] = False
     disclaimer: str = (
-        "All SafeWay Twin risk scores are transparent engineering risk indices (0-100), "
+        "All Blackspot Zero risk scores are transparent engineering risk indices (0-100), "
         "NOT accident probabilities. Missing data is never treated as low risk, and single-image "
         "observations never rewrite historical road-design risk."
     )
