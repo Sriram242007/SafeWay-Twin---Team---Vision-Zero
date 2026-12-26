@@ -415,8 +415,8 @@ Explore the project through the source code, demonstration and presentation mate
 | Resource | Link |
 |---|---|
 | GitHub Repository | [BLACKSPOT ZERO – Source Code](https://github.com/Sriram242007/SafeWay-Twin---Team---Vision-Zero) |
-| Live Demonstration | [Add Demo Video Link] |
-| Hackathon Presentation | [Add PPT / Pitch Deck Link] |
+| Live Demonstration | https://drive.google.com/file/d/1fGNOTcuWcLHTDTRo_Nf8iFgfXAWS99tQ/view?usp=sharing |
+| Hackathon Presentation | https://drive.google.com/file/d/1Hxb0uWZooqggllZeirFwIvi1TzU73SgQ/view?usp=sharing |
 | System Architecture | [Architecture Documentation](docs/architecture.md) |
 | API Documentation | [API Contract](docs/api_contract.md) |
 | Data Pipeline | [Data Pipeline Documentation](docs/data_pipeline.md) |
